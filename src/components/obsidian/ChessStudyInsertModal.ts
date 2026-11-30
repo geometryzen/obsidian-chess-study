@@ -5,7 +5,6 @@ import {
 	Modal,
 	Setting,
 	TextAreaComponent,
-	ToggleComponent,
 } from 'obsidian';
 import {
 	CHESS_STUDY_KIND_GAME,
@@ -15,14 +14,10 @@ import {
 } from '../../lib/config/ChessStudyKind';
 import {
 	COMPLETED_POSITION_END,
-	COMPLETED_POSITION_YAML_NAME,
 	CompletedPosition,
 } from '../../lib/config/CompletedPosition';
 import {
 	INITIAL_POSITION_BEGIN,
-	INITIAL_POSITION_END,
-	INITIAL_POSITION_FIRST,
-	INITIAL_POSITION_YAML_NAME,
 	InitialPosition,
 } from '../../lib/config/InitialPosition';
 import { isFEN, isPGN } from '../../lib/fen-or-pgn';
@@ -167,7 +162,7 @@ export class ChessStudyInsertModal extends Modal {
 						boardOrientation === 'white' ? boardOrientation : 'black';
 				});
 			});
-
+		/*
 		new Setting(contentEl)
 			// TODO: Humanize/Translation the YAML name.
 			.setName('disableCopy')
@@ -178,7 +173,8 @@ export class ChessStudyInsertModal extends Modal {
 					this.#disableCopy = disableCopy;
 				});
 			});
-
+		*/
+		/*
 		new Setting(contentEl)
 			// TODO: Humanize/Translation the YAML name.
 			.setName('disableNavigation')
@@ -189,7 +185,8 @@ export class ChessStudyInsertModal extends Modal {
 					this.#disableNavigation = disableNavigation;
 				});
 			});
-
+		*/
+		/*	
 		new Setting(contentEl)
 			// TODO: Humanize/Translation the YAML name.
 			.setName('showEvaluation')
@@ -203,7 +200,8 @@ export class ChessStudyInsertModal extends Modal {
 					this.#showEvaluation = showEvaluation;
 				});
 			});
-
+		*/
+		/*
 		new Setting(contentEl)
 			// TODO: Humanize/Translation the YAML name.
 			.setName('disableSave')
@@ -214,7 +212,8 @@ export class ChessStudyInsertModal extends Modal {
 					this.#disableSave = disableSave;
 				});
 			});
-
+		*/
+		/*
 		new Setting(contentEl)
 			// TODO: Humanize/Translation the YAML name.
 			.setName(INITIAL_POSITION_YAML_NAME)
@@ -227,7 +226,8 @@ export class ChessStudyInsertModal extends Modal {
 					this.#initialPosition = initialPosition;
 				});
 			});
-
+		*/
+		/*
 		new Setting(contentEl)
 			// TODO: Humanize/Translation the YAML name.
 			.setName(COMPLETED_POSITION_YAML_NAME)
@@ -238,7 +238,8 @@ export class ChessStudyInsertModal extends Modal {
 					this.#initialPosition = completedPosition;
 				});
 			});
-
+		*/
+		/*
 		new Setting(contentEl)
 			// TODO: Humanize/Translation the YAML name.
 			.setName('readOnly')
@@ -249,7 +250,8 @@ export class ChessStudyInsertModal extends Modal {
 					this.#readOnly = readOnly;
 				});
 			});
-
+		*/
+		/*
 		new Setting(contentEl)
 			// TODO: Humanize/Translation the YAML name.
 			.setName('viewComments')
@@ -260,7 +262,7 @@ export class ChessStudyInsertModal extends Modal {
 					this.#viewComments = viewComments;
 				});
 			});
-
+		*/
 		new Setting(contentEl).addButton((button: ButtonComponent) =>
 			button
 				// TODO: Translation.

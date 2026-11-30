@@ -37,7 +37,6 @@ import {
 	annotate_move_bang,
 	annotate_move_bangbang,
 	annotate_move_bangqmark,
-	annotate_move_correct,
 	annotate_move_qmark,
 	annotate_move_qmarkbang,
 	annotate_move_qmarkqmark,
@@ -45,10 +44,6 @@ import {
 	decrease_position_evaluation,
 	increase_move_evaluation,
 	increase_position_evaluation,
-	NAG_null,
-	NAG_poor_move,
-	NAG_questionable_move,
-	NAG_very_poor_move,
 	NumericAnnotationGlyph,
 	remove_move_annotations,
 } from '../../lib/NumericAnnotationGlyphs';
@@ -96,7 +91,7 @@ export interface MoveToken {
 
 /** Named rather than inlined below, where prettier's indentation of a wide
  *  union member trips no-mixed-spaces-and-tabs. */
-interface ClassifyAction {
+interface MoveAnnotationEvent {
 	type: 'SET_MOVE_ANNOTATION';
 	classification: MoveAnnotation | null;
 	/** Defaults to the current move; the context menu passes an explicit one. */
@@ -112,8 +107,7 @@ export type GameEvent =
 	| { type: 'GOTO_END_POSITION' }
 	| { type: 'GOTO_MOVE'; moveId: string }
 	| { type: 'SYNC_COMMENT'; comment: JSONContent | null }
-	| ClassifyAction
-	| { type: 'ANNOTATE_MOVE'; glyph: NumericAnnotationGlyph }
+	| MoveAnnotationEvent
 	| { type: 'EVALUATE_MOVE'; direction: 1 | -1 }
 	| { type: 'EVALUATE_POSITION'; direction: 1 | -1 }
 	| { type: 'PROMOTE_LINE' }
@@ -451,51 +445,6 @@ export const ChessStudy = ({
 					);
 					return state;
 				}
-				case 'ANNOTATE_MOVE': {
-					// This is dead code.
-					// We are currently incrementing/decrementing the move annotations.
-					state.chessStudy = clone_study(state.chessStudy);
-					const currentChessStudyMove = get_current_chessstudy_move(state);
-					if (currentChessStudyMove) {
-						const move = get_target_move_else_source(
-							currentChessStudyMove,
-							chessStudy,
-							repertoire,
-						);
-						switch (event.glyph) {
-							case NAG_null: {
-								currentChessStudyMove.nags = move.nags = annotate_move_correct(
-									move.nags as NumericAnnotationGlyph[],
-								);
-								break;
-							}
-							case NAG_questionable_move: {
-								currentChessStudyMove.nags = move.nags = annotate_move_qmarkbang(
-									move.nags as NumericAnnotationGlyph[],
-								);
-								break;
-							}
-							case NAG_poor_move: {
-								currentChessStudyMove.nags = move.nags = annotate_move_qmark(
-									move.nags as NumericAnnotationGlyph[],
-								);
-								break;
-							}
-							case NAG_very_poor_move: {
-								currentChessStudyMove.nags = move.nags = annotate_move_qmarkqmark(
-									move.nags as NumericAnnotationGlyph[],
-								);
-								break;
-							}
-							default: {
-								new Notice(`${move.san} ${event.glyph}`);
-							}
-						}
-					} else {
-						// Do nothing
-					}
-					return state;
-				}
 				case 'EVALUATE_MOVE': {
 					state.chessStudy = clone_study(state.chessStudy);
 					const currentChessStudyMove = get_current_chessstudy_move(state);
@@ -770,18 +719,6 @@ export const ChessStudy = ({
 								}
 							}}
 							onResetButtonClick={() => dispatch({ type: 'RESET' })}
-							onAnnotateMoveCorrect={() =>
-								dispatch({ type: 'ANNOTATE_MOVE', glyph: NAG_null })
-							}
-							onAnnotateMoveInaccurate={() =>
-								dispatch({ type: 'ANNOTATE_MOVE', glyph: NAG_questionable_move })
-							}
-							onAnnotateMoveMistake={() =>
-								dispatch({ type: 'ANNOTATE_MOVE', glyph: NAG_poor_move })
-							}
-							onAnnotateMoveBlunder={() =>
-								dispatch({ type: 'ANNOTATE_MOVE', glyph: NAG_very_poor_move })
-							}
 							onIncreaseMoveAnnotation={() =>
 								dispatch({ type: 'EVALUATE_MOVE', direction: +1 })
 							}

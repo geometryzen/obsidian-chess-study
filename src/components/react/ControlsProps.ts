@@ -15,10 +15,6 @@ export interface ControlProps {
 	onCopyPgnButtonClick: () => void;
 	onSaveButtonClick: () => void;
 	onDeleteButtonClick: (moveId: string) => void;
-	onAnnotateMoveCorrect: () => void;
-	onAnnotateMoveInaccurate: () => void;
-	onAnnotateMoveMistake: () => void;
-	onAnnotateMoveBlunder: () => void;
 	onIncreaseMoveAnnotation: () => void;
 	onDecreaseMoveAnnotation: () => void;
 	onIncreasePositionEvaluation: () => void;

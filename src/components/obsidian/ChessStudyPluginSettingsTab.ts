@@ -21,8 +21,11 @@ import {
 import ChessStudyPlugin from '../../main';
 import { BoardColor, BoardOrientation } from '../../settings';
 
+/**
+ * The Settings for the Plugin.
+ */
 export class ChessStudyPluginSettingsTab extends PluginSettingTab {
-	#plugin: ChessStudyPlugin;
+	readonly #plugin: ChessStudyPlugin;
 
 	constructor(app: App, plugin: ChessStudyPlugin) {
 		super(app, plugin);
@@ -36,6 +39,27 @@ export class ChessStudyPluginSettingsTab extends PluginSettingTab {
 		const { containerEl } = this;
 
 		containerEl.empty();
+
+		new Setting(containerEl)
+			// TODO: Humanize
+			.setName(CHESS_STUDY_KIND_YAML_NAME)
+			.setDesc(
+				`Sets the default value of the ${CHESS_STUDY_KIND_YAML_NAME} property`,
+			)
+			.addDropdown((dropdown) => {
+				dropdown.addOption(CHESS_STUDY_KIND_GAME, 'Game');
+				dropdown.addOption(CHESS_STUDY_KIND_POSITION, 'Position');
+				dropdown.addOption(CHESS_STUDY_KIND_PUZZLE, 'Puzzle');
+				dropdown.addOption(CHESS_STUDY_KIND_REPERTOIRE, 'Repertoire');
+				dropdown.addOption(CHESS_STUDY_KIND_LEGACY, 'Legacy');
+				dropdown.addOption(CHESS_STUDY_KIND_MEMORIZE, 'Memorize');
+				dropdown
+					.setValue(this.#plugin.settings.chessStudyKind)
+					.onChange(async (chessStudyKind) => {
+						this.#plugin.settings.chessStudyKind = chessStudyKind as ChessStudyKind;
+						await this.#plugin.saveSettings();
+					});
+			});
 
 		new Setting(containerEl)
 			.setName('Board orientation')
@@ -165,27 +189,6 @@ export class ChessStudyPluginSettingsTab extends PluginSettingTab {
 					.setValue(this.#plugin.settings.readOnly.toString())
 					.onChange(async (readOnly) => {
 						this.#plugin.settings.readOnly = readOnly === 'true';
-						await this.#plugin.saveSettings();
-					});
-			});
-
-		new Setting(containerEl)
-			// TODO: Humanize
-			.setName(CHESS_STUDY_KIND_YAML_NAME)
-			.setDesc(
-				`Sets the default value of the ${CHESS_STUDY_KIND_YAML_NAME} property`,
-			)
-			.addDropdown((dropdown) => {
-				dropdown.addOption(CHESS_STUDY_KIND_GAME, 'Game');
-				dropdown.addOption(CHESS_STUDY_KIND_POSITION, 'Position');
-				dropdown.addOption(CHESS_STUDY_KIND_PUZZLE, 'Puzzle');
-				dropdown.addOption(CHESS_STUDY_KIND_REPERTOIRE, 'Repertoire');
-				dropdown.addOption(CHESS_STUDY_KIND_LEGACY, 'Legacy');
-				dropdown.addOption(CHESS_STUDY_KIND_MEMORIZE, 'Memorize');
-				dropdown
-					.setValue(this.#plugin.settings.chessStudyKind)
-					.onChange(async (chessStudyKind) => {
-						this.#plugin.settings.chessStudyKind = chessStudyKind as ChessStudyKind;
 						await this.#plugin.saveSettings();
 					});
 			});
