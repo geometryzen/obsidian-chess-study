@@ -51,6 +51,7 @@ import { ChessStudyLoader } from '../../lib/obsidian/ChessStudyLoader';
 import {
 	ChessStudyAppConfig,
 	parse_user_config,
+	parseBlockConfig,
 } from '../../lib/obsidian/parse_user_config';
 import { jgn_from_neo } from '../../lib/transform/jgn_from_neo';
 import { update_board_view_from_position } from '../../lib/ui-state/update_board_view_from_position';
@@ -64,6 +65,7 @@ import { GameState } from './GameState';
 import { get_current_chessstudy_move } from './get_current_chessstudy_move';
 import { has_no_moves } from './has_no_moves';
 import { NeoMovesViewer } from './NeoMovesViewer';
+import { initialOrientation } from '../../lib/orientation';
 
 export type ChessStudyConfig = ChessgroundProps;
 
@@ -136,6 +138,7 @@ export const ChessStudy = ({
 		disableSave,
 		// initialPosition: ignoreMe,
 		readOnly,
+		showCoordinates,
 		showEvaluation,
 		chessStudyKind,
 		viewComments,
@@ -146,11 +149,21 @@ export const ChessStudy = ({
 	// Setup Chessground API
 	const [chessView, setChessView] = useState<ChessView | null>(null);
 
+	const [orientation, setOrientation] = useState(() =>
+		initialOrientation({
+			blockOrientation: parseBlockConfig(source).boardOrientation,
+			// playerColor: chessRepertoireData.playerColor,
+			defaultOrientation: boardOrientation,
+		}),
+	);
+
+	const chessgroundConfig = useMemo(
+		() => ({ orientation, coordinates: showCoordinates }),
+		[orientation, showCoordinates],
+	);
+
 	// Setup Chess.js API
-	/**
-	 *
-	 */
-	const [initialChessModel, initialPlayer, rootMoveNumber] = useMemo(() => {
+	const [initialChessLogic, initialPlayer, rootMoveNumber] = useMemo(() => {
 		const { pos, rootMoveNumber } = initialize_position(
 			chessStudy,
 			config.initialPosition,
@@ -167,7 +180,7 @@ export const ChessStudy = ({
 	 * These names are quite good since we would like to use chess.js
 	 * in its role as a position analyzer and not for game management (which it does no do so well)
 	 */
-	const [chessLogic, setChessLogic] = useState(initialChessModel);
+	const [chessLogic, setChessLogic] = useState(initialChessLogic);
 
 	const handler: ChessStudyEventHandler = createChessStudyEventHandler(
 		chessStudyKind,
@@ -220,11 +233,6 @@ export const ChessStudy = ({
 		initialState.currentMove,
 		initialState.chessStudy,
 	);
-	/*
-	const reducer: ImmerReducer<GameState, GameEvent> = (state, event) => {
-
-	}
-	*/
 
 	// Why are we using use-immer instead of React's useReducer hook?
 	// The purpose is to have immutable state and the immer librray helps with the handling.
@@ -637,9 +645,7 @@ export const ChessStudy = ({
 						<ChessgroundWrapper
 							api={chessView}
 							setApi={setChessView}
-							config={{
-								orientation: boardOrientation,
-							}}
+							config={chessgroundConfig}
 							boardColor={boardColor}
 							chess={chessLogic}
 							onMove={(move: Move) => dispatch({ type: 'PLAY_MOVE', move })}
@@ -719,6 +725,9 @@ export const ChessStudy = ({
 								}
 							}}
 							onResetButtonClick={() => dispatch({ type: 'RESET' })}
+							onFlipButtonClick={() => {
+								setOrientation((current) => (current === 'white' ? 'black' : 'white'));
+							}}
 							onIncreaseMoveAnnotation={() =>
 								dispatch({ type: 'EVALUATE_MOVE', direction: +1 })
 							}

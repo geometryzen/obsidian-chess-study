@@ -20,6 +20,7 @@ export interface ControlProps {
 	onIncreasePositionEvaluation: () => void;
 	onDecreasePositionEvaluation: () => void;
 	onResetButtonClick: () => void;
+	onFlipButtonClick: () => void;
 	onSettingsButtonClick: () => void;
 	onSearchDatabase: () => void;
 	onPromoteLine: () => void;

@@ -698,6 +698,66 @@ coords.squares:nth-of-type(2n) :nth-child(2n) {
 .chess-study .variant-move-indicator {
 	font-weight: 400;
 }
+.chess-study .cs-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 1px;
+	margin-top: auto;
+	padding-top: 8px;
+	border-top: 1px solid var(--cs-border);
+}
+.chess-study .cs-controls-divider {
+	flex: 0 0 1px;
+	width: 1px;
+	height: 16px;
+	margin: 0 3px;
+	background-color: var(--cs-border);
+}
+.chess-study .cs-icon-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 1 32px;
+	width: 32px;
+	min-width: 25px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: 6px;
+	background-color: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+.chess-study .cs-icon-button:hover {
+	background-color: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+.chess-study .cs-icon-button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+.chess-study .cs-icon-button:disabled:hover {
+	background-color: transparent;
+	color: var(--text-muted);
+}
+.chess-study .cs-icon-button.is-active {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+.chess-study .cs-icon-button.is-active:hover {
+	background-color: var(--interactive-accent-hover, var(--interactive-accent));
+	color: var(--text-on-accent);
+}
+.chess-study .cs-icon-button--primary {
+	color: var(--text-accent);
+}
+.chess-study .cs-icon-button--primary:hover {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
 .chess-study .cs-notes {
 	border: 1px solid var(--cs-border);
 	border-radius: 8px;

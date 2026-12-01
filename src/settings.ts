@@ -27,6 +27,7 @@ export interface ChessStudyPluginSettings {
 	initialPosition: InitialPosition;
 	completedPosition: CompletedPosition;
 	readOnly: true | false;
+	showCoordinates: true | false;
 	showEvaluation: true | false;
 	viewComments: true | false;
 }

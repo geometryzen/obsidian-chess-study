@@ -74,6 +74,7 @@ export default class ChessStudyPlugin extends Plugin {
 			disableSave: false,
 			initialPosition: '',
 			readOnly: false,
+			showCoordinates: true,
 			showEvaluation: false,
 			viewComments: true,
 		};
