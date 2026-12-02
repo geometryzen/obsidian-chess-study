@@ -17,7 +17,6 @@ export const ClassificationPicker = ({
 	onClassify,
 	disabled,
 }: ClassificationPickerProps) => {
-	console.log('classification', classification, 'disabled', disabled);
 	return (
 		<div
 			className="cs-classification-picker"

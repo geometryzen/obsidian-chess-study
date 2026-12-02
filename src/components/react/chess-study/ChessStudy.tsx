@@ -2,37 +2,34 @@ import { generateText, JSONContent } from '@tiptap/react';
 import { Chess as ChessPosition, Move } from 'chess.js';
 import { Api as ChessView } from 'chessground/api';
 import { DrawShape } from 'chessground/draw';
-import { App, Notice } from 'obsidian';
 import * as React from 'react';
 import { useCallback, useMemo, useState } from 'react';
 import { useImmerReducer } from 'use-immer';
-import { ChessStudyPluginSettings } from '../../settings';
-import { initialize_position } from '../../lib/chess-logic/initialize_position';
-import { InitialPosition } from '../../lib/config/InitialPosition';
-import { jgn_to_pgn_string } from '../../lib/jgn/jgn_to_pgn_string';
-import { find_parent } from '../../lib/neo/find_parent';
-import { get_move_by_id } from '../../lib/neo/get_move_by_id';
-import { get_next_move } from '../../lib/neo/get_next_move';
-import { get_variation_next } from '../../lib/neo/get_variation_next.js';
-import { get_variation_prev } from '../../lib/neo/get_variation_prev.js';
-import { has_move_by_id } from '../../lib/neo/has_move_by_id.js';
-import { initial_move_from_neo_study } from '../../lib/neo/initial_node_from_neo_study.js';
-//import { moves_from_path } from '../../lib/neo/move_from_path';
-import { clone_study } from '../../lib/neo/clone_study.js';
-import { NeoStudy } from '../../lib/neo/NeoStudy.js';
-//import { path_from_move } from '../../lib/neo/path_from_move';
+import { ChessStudyPluginSettings } from '../../../settings';
+import { initialize_position } from '../../../lib/chess-logic/initialize_position';
+import { InitialPosition } from '../../../lib/config/InitialPosition';
+import { jgn_to_pgn_string } from '../../../lib/jgn/jgn_to_pgn_string';
+import { find_parent } from '../../../lib/neo/find_parent';
+import { get_move_by_id } from '../../../lib/neo/get_move_by_id';
+import { get_next_move } from '../../../lib/neo/get_next_move';
+import { get_variation_next } from '../../../lib/neo/get_variation_next.js';
+import { get_variation_prev } from '../../../lib/neo/get_variation_prev.js';
+import { has_move_by_id } from '../../../lib/neo/has_move_by_id.js';
+import { initial_move_from_neo_study } from '../../../lib/neo/initial_move_from_neo_study.js';
+import { clone_study } from '../../../lib/neo/clone_study.js';
+import { NeoStudy } from '../../../lib/neo/NeoStudy.js';
 import StarterKit from '@tiptap/starter-kit';
 import { Key } from 'chessground/types';
 import {
 	badgeSvg,
 	MoveAnnotation,
 	moveAnnotationMap,
-} from '../../lib/classification';
+} from '../../../lib/classification';
 import {
 	get_target_move,
 	get_target_move_else_source,
-} from '../../lib/neo/get_target_move';
-import { nags_annotation } from '../../lib/neo/nags-helpers';
+} from '../../../lib/neo/get_target_move';
+import { nags_annotation } from '../../../lib/neo/nags-helpers';
 import {
 	annotate_move_bang,
 	annotate_move_bangbang,
@@ -46,35 +43,37 @@ import {
 	increase_position_evaluation,
 	NumericAnnotationGlyph,
 	remove_move_annotations,
-} from '../../lib/NumericAnnotationGlyphs';
-import { ChessStudyLoader } from '../../lib/obsidian/ChessStudyLoader';
+} from '../../../lib/NumericAnnotationGlyphs';
+import { jgn_from_neo } from '../../../lib/transform/jgn_from_neo';
+import { update_board_view_from_position } from '../../../lib/ui-state/update_board_view_from_position';
 import {
-	ChessStudyAppConfig,
-	parse_user_config,
-	parseBlockConfig,
-} from '../../lib/obsidian/parse_user_config';
-import { jgn_from_neo } from '../../lib/transform/jgn_from_neo';
-import { update_board_view_from_position } from '../../lib/ui-state/update_board_view_from_position';
-import { ChessgroundProps, ChessgroundWrapper } from './ChessgroundWrapper';
-import { ChessStudyEventHandler } from './ChessStudyEventHandler';
-import { comment_from_game_state } from './comment_from_game_state';
-import { CommentSection } from './CommentSection';
-import { createChessStudyEventHandler } from './createChessStudyEventHandler';
-import { EvalBar } from './EvalBar';
-import { GameState } from './GameState';
-import { get_current_chessstudy_move } from './get_current_chessstudy_move';
-import { has_no_moves } from './has_no_moves';
-import { NeoMovesViewer } from './NeoMovesViewer';
-import { initialOrientation } from '../../lib/orientation';
+	ChessgroundWrapperProps,
+	ChessgroundWrapper,
+} from '../chessground-wrapper';
+import { ChessStudyEventHandler } from '../ChessStudyEventHandler';
+import { comment_from_game_state } from '../comment_from_game_state';
+import { CommentSection } from '../CommentSection';
+import { createChessStudyEventHandler } from '../createChessStudyEventHandler';
+// import { EvalBar } from '../evaluation-bar';
+import { GameState } from '../GameState';
+import { get_current_chessstudy_move } from '../get_current_chessstudy_move';
+import { has_no_moves } from '../has_no_moves';
+import { NeoMovesViewer } from '../NeoMovesViewer';
+import { initialOrientation } from '../../../lib/orientation';
+import { ChessStudyAppConfig, ChessStudyHost } from './ChessStudyHost';
+import { ChessStudyLoader } from './ChessStudyLoader';
 
-export type ChessStudyConfig = ChessgroundProps;
+export type ChessStudyConfig = ChessgroundWrapperProps;
 
-interface AppProps {
+interface ChessStudyProps {
 	/**
 	 * The markdown source (unparsed).
 	 */
 	source: string;
-	app: App;
+	/**
+	 * We would like to not have thsi so that we can decouple from Obsidian.
+	 */
+	host: ChessStudyHost;
 	pluginSettings: ChessStudyPluginSettings;
 	// Why does this appear to duplicate the property in the pluginSettings?
 	initialPos: InitialPosition;
@@ -122,13 +121,14 @@ export type GameEvent =
  */
 export const ChessStudy = ({
 	source,
+	host,
 	pluginSettings,
 	initialPos: initialPosition,
 	config,
 	chessStudy,
 	repertoire,
 	studyLoader,
-}: AppProps) => {
+}: ChessStudyProps) => {
 	// Parse Obsidian / Code Block Settings
 	const {
 		boardColor,
@@ -139,19 +139,19 @@ export const ChessStudy = ({
 		// initialPosition: ignoreMe,
 		readOnly,
 		showCoordinates,
-		showEvaluation,
+		// showEvaluation,
 		chessStudyKind,
 		viewComments,
 		chessStudyId,
 		repertoireId,
-	} = parse_user_config(pluginSettings, source);
+	} = host.parse_user_config(pluginSettings, source);
 
 	// Setup Chessground API
 	const [chessView, setChessView] = useState<ChessView | null>(null);
 
 	const [orientation, setOrientation] = useState(() =>
 		initialOrientation({
-			blockOrientation: parseBlockConfig(source).boardOrientation,
+			blockOrientation: host.parseBlockConfig(source).boardOrientation,
 			// playerColor: chessRepertoireData.playerColor,
 			defaultOrientation: boardOrientation,
 		}),
@@ -577,12 +577,13 @@ export const ChessStudy = ({
 			if (gameState.repertoire) {
 				await studyLoader.saveNeoStudy(gameState.repertoire, repertoireId);
 			}
-			new Notice('Save successfull!');
+			host.notice('Save successfull!');
 		} catch (e) {
-			new Notice(`Something went wrong during saving: Cause: ${e}`, 0);
+			host.notice(`Something went wrong during saving: Cause: ${e}`, 0);
 		}
 	}, [
 		chessStudyId,
+		host,
 		repertoireId,
 		studyLoader,
 		gameState.chessStudy,
@@ -638,9 +639,6 @@ export const ChessStudy = ({
 		<div className="chess-study">
 			<div className="cs-main">
 				<div className="cs-board-row">
-					{showEvaluation && (
-						<EvalBar fen={chessLogic.fen()} orientation={boardOrientation} />
-					)}
 					<div className="cs-board-wrap">
 						<ChessgroundWrapper
 							api={chessView}
@@ -688,10 +686,10 @@ export const ChessStudy = ({
 								navigator.clipboard
 									.writeText(chessLogic.fen())
 									.then(() => {
-										new Notice('Copied FEN to clipboard!');
+										host.notice('Copied FEN to clipboard!');
 									})
 									.catch((e) => {
-										new Notice(`Could not copy FEN to clipboard. Cause: ${e}`);
+										host.notice(`Could not copy FEN to clipboard. Cause: ${e}`);
 									});
 							}}
 							onCopyPgnButtonClick={() => {
@@ -704,15 +702,15 @@ export const ChessStudy = ({
 									navigator.clipboard
 										.writeText(pgn_string)
 										.then(() => {
-											new Notice('Copied PGN to clipboard!');
+											host.notice('Copied PGN to clipboard!');
 										})
 										.catch((e) => {
-											new Notice(`Could not copy PGN to clipboard. Cause: ${e}`);
+											host.notice(`Could not copy PGN to clipboard. Cause: ${e}`);
 										});
 								} catch (e) {
 									console.warn(e);
 									console.warn(JSON.stringify(gameState.chessStudy, null, 2));
-									new Notice(`Could not copy PGN to clipboard. Cause: ${e}`);
+									host.notice(`Could not copy PGN to clipboard. Cause: ${e}`);
 								}
 							}}
 							onSaveButtonClick={() => void onSaveButtonClick()}
@@ -744,16 +742,16 @@ export const ChessStudy = ({
 							onDemoteLine={() => dispatch({ type: 'DEMOTE_LINE' })}
 							onSearchDatabase={() => {
 								try {
-									new Notice("I'm afraid I can't do that Dave!");
+									host.notice("I'm afraid I can't do that Dave!");
 								} catch (e) {
-									new Notice(`Something is rotten in Denmark. Cause: ${e}`);
+									host.notice(`Something is rotten in Denmark. Cause: ${e}`);
 								}
 							}}
 							onSettingsButtonClick={() => {
 								try {
-									new Notice("I'm afraid I can't do that Dave!");
+									host.notice("I'm afraid I can't do that Dave!");
 								} catch (e) {
-									new Notice(`Something is rotten in Denmark. Cause: ${e}`);
+									host.notice(`Something is rotten in Denmark. Cause: ${e}`);
 								}
 							}}
 						/>

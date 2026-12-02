@@ -6,7 +6,15 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
 	{
-		ignores: ['main.js', 'styles.css', '.test-build/', 'node_modules/'],
+		ignores: [
+			'main.js',
+			'styles.css',
+			'.test-build/',
+			'node_modules/',
+			'src/App.tsx',
+			'src/harness.tsx',
+			'vite.config.ts',
+		],
 	},
 	js.configs.recommended,
 	tseslint.configs.recommendedTypeChecked,

@@ -1,14 +1,12 @@
 import { App, MarkdownRenderChild } from 'obsidian';
 import * as React from 'react';
 import * as ReactDOM from 'react-dom/client';
-import {
-	ChessStudyAppConfig,
-	parse_user_config,
-} from '../../lib/obsidian/parse_user_config';
-import { ChessStudyLoader } from '../../lib/obsidian/ChessStudyLoader';
-import { ChessStudy } from '../react/ChessStudy';
-import { ChessStudyPluginSettings } from '../../settings';
 import { NeoStudy } from '../../lib/neo/NeoStudy';
+import { ChessStudyPluginSettings } from '../../settings';
+import { ChessStudy } from '../react/chess-study/ChessStudy';
+import { ChessStudyAppConfig } from '../react/chess-study/ChessStudyHost';
+import { ChessStudyPluginHost } from './ChessStudyPluginHost';
+import { ChessStudyLoader } from '../react/chess-study/ChessStudyLoader';
 
 /**
  * This is not the Obsidian Plugin.
@@ -17,6 +15,7 @@ import { NeoStudy } from '../../lib/neo/NeoStudy';
 export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 	root: ReactDOM.Root;
 	source: string;
+	readonly #host;
 	app: App;
 	settings: ChessStudyPluginSettings;
 	readonly #chessStudy: NeoStudy;
@@ -48,6 +47,7 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 		super(containerEL);
 		this.source = source;
 		this.app = app;
+		this.#host = new ChessStudyPluginHost(app);
 		this.settings = settings;
 		this.#chessStudy = chessStudy;
 		this.#repertoire = repertoire;
@@ -61,7 +61,7 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 		// This is where we bootstrap React.
 		this.root = ReactDOM.createRoot(this.containerEl);
 		// This demonstrates that we can pass parsed configuration to the top-level React component.
-		const config: ChessStudyAppConfig = parse_user_config(
+		const config: ChessStudyAppConfig = this.#host.parse_user_config(
 			this.settings,
 			this.source,
 		);
@@ -71,7 +71,7 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 		this.root.render(
 			<ChessStudy
 				source={this.source}
-				app={this.app}
+				host={this.#host}
 				pluginSettings={this.settings}
 				initialPos={config.initialPosition}
 				config={config}

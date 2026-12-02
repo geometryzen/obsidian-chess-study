@@ -6,7 +6,7 @@ import { first_neo_move } from '../../lib/neo/first_neo_move';
 import { get_move_by_id } from '../../lib/neo/get_move_by_id';
 import { get_next_move } from '../../lib/neo/get_next_move';
 import { has_next_moves } from '../../lib/neo/has_next_moves';
-import { initial_move_from_neo_study } from '../../lib/neo/initial_node_from_neo_study';
+import { initial_move_from_neo_study } from '../../lib/neo/initial_move_from_neo_study';
 import { NeoMove } from '../../lib/neo/NeoMove';
 import { update_board_view_from_position } from '../../lib/ui-state/update_board_view_from_position';
 import { GameState } from './GameState';

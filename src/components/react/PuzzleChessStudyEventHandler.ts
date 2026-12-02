@@ -8,7 +8,7 @@ import { get_next_moves } from '../../lib/neo/get_next_moves';
 import { NeoMove } from '../../lib/neo/NeoMove';
 import { update_board_view_from_position } from '../../lib/ui-state/update_board_view_from_position';
 import { ChessStudyEventHandler } from './ChessStudyEventHandler';
-import { initial_move_from_neo_study } from '../../lib/neo/initial_node_from_neo_study';
+import { initial_move_from_neo_study } from '../../lib/neo/initial_move_from_neo_study';
 import { initialize_position } from '../../lib/chess-logic/initialize_position';
 import { has_next_moves } from '../../lib/neo/has_next_moves';
 import { is_correct_move } from '../../lib/neo/nags-helpers';

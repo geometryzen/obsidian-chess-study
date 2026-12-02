@@ -6,15 +6,15 @@ import { DrawShape } from 'chessground/draw';
 import { Key, MoveMetadata } from 'chessground/types';
 import * as React from 'react';
 import { useEffect, useRef } from 'react';
-import { legal_moves } from '../../lib/chess-logic/legal_moves.js';
-import { make_move_handler } from '../../lib/chess-logic/make_move_handler.js';
-import { turn_color_white_or_black } from '../../lib/chess-logic/turn_color_white_or_black.js';
-import { BoardColor } from '../../settings.js';
+import { legal_moves } from '../../../lib/chess-logic/legal_moves.js';
+import { make_move_handler } from '../../../lib/chess-logic/make_move_handler.js';
+import { turn_color_white_or_black } from '../../../lib/chess-logic/turn_color_white_or_black.js';
+import { BoardColor } from '../../../settings.js';
 
 /**
  * Strictly speaking, these are the React properties of our Chessground wrapper.
  */
-export interface ChessgroundProps {
+export interface ChessgroundWrapperProps {
 	api: Api | null;
 	setApi: React.Dispatch<React.SetStateAction<Api>>;
 	chess: Chess;
@@ -43,7 +43,7 @@ export const ChessgroundWrapper = React.memo(
 		autoShapes,
 		boardColor = 'brown',
 		config = {},
-	}: ChessgroundProps) => {
+	}: ChessgroundWrapperProps) => {
 		const ref = useRef<HTMLDivElement>(null);
 
 		// TODO: Promotion
@@ -117,7 +117,6 @@ export const ChessgroundWrapper = React.memo(
 
 		// Plugin-owned decorations, kept apart from the user's own shapes.
 		useEffect(() => {
-			console.log('autoShapes', JSON.stringify(autoShapes));
 			try {
 				api?.setAutoShapes([...(autoShapes ?? [])]);
 			} catch (e) {

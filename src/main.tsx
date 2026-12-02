@@ -18,7 +18,7 @@ import 'chessground/assets/chessground.cburnett.css';
 import '../assets/board/green.css';
 import '../assets/board/themes.css';
 import { DEFAULT_CHESS_STUDY_PLUGIN_SETTINGS } from './components/obsidian/DEFAULT_CHESS_STUDY_PLUGIN_SETTINGS';
-import { shutdownEngine } from './components/react/EvalBar/engine';
+import { shutdownEngine } from './components/react/evaluation-bar/engine';
 import { ROOT_FEN } from './lib/chess-logic/ROOT_FEN';
 import {
 	CHESS_STUDY_KIND_GAME,
@@ -38,11 +38,13 @@ import {
 import { JgnStudy } from './lib/jgn/JgnStudy';
 import { ensure_target_moves } from './lib/neo/ensure_target_moves';
 import { NeoStudy } from './lib/neo/NeoStudy';
-import { ChessStudyLoader } from './lib/obsidian/ChessStudyLoader';
-import { parse_user_config } from './lib/obsidian/parse_user_config';
+import { ObsidianChessStudyLoader } from './lib/obsidian/ObsidianChessStudyLoader';
 import { compile_pgn_or_fen } from './lib/parsing/compile_pgn_or_fen';
 import './main.css';
 import { BoardOrientation, ChessStudyPluginSettings } from './settings';
+import { ChessStudyHost } from './components/react/chess-study/ChessStudyHost';
+import { ChessStudyPluginHost } from './components/obsidian/ChessStudyPluginHost';
+import { ChessStudyLoader } from './components/react/chess-study/ChessStudyLoader';
 
 const CHESSSTUDY_ID_YAML_NAME = 'chessStudyId';
 const REPERTOIRE_ID_YAML_NAME = 'repertoireId';
@@ -54,7 +56,7 @@ const SPACE = ' ';
 
 export default class ChessStudyPlugin extends Plugin {
 	settings: ChessStudyPluginSettings;
-
+	readonly #host: ChessStudyHost;
 	#studyLoader: ChessStudyLoader;
 	readonly #studiesPath = normalizePath(
 		`${this.app.vault.configDir}/plugins/${this.manifest.id}/studies/`,
@@ -62,6 +64,7 @@ export default class ChessStudyPlugin extends Plugin {
 
 	constructor(app: App, manifest: PluginManifest) {
 		super(app, manifest);
+		this.#host = new ChessStudyPluginHost(app);
 		// Initializing the settings keeps the compiler happy.
 		// The settings will be loaded asynchronously in the onload() method.
 		this.settings = {
@@ -88,7 +91,7 @@ export default class ChessStudyPlugin extends Plugin {
 		await this.loadSettings();
 
 		// Register Data Adapter.
-		this.#studyLoader = new ChessStudyLoader(
+		this.#studyLoader = new ObsidianChessStudyLoader(
 			this.app.vault.adapter,
 			this.#studiesPath,
 		);
@@ -110,7 +113,7 @@ export default class ChessStudyPlugin extends Plugin {
 		this.registerMarkdownCodeBlockProcessor(
 			'chessStudy',
 			async (source, el, ctx) => {
-				const { chessStudyId, repertoireId } = parse_user_config(
+				const { chessStudyId, repertoireId } = this.#host.parse_user_config(
 					this.settings,
 					source,
 				);

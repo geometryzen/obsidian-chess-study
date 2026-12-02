@@ -17,7 +17,7 @@ export function is_questionable_move(move: NeoMove): boolean {
 }
 
 export function is_questionable_nags(nags: number[]): boolean {
-	return nags.contains(NAG_questionable_move);
+	return nags.includes(NAG_questionable_move);
 }
 
 export function is_interesting_move(move: NeoMove): boolean {
@@ -25,7 +25,7 @@ export function is_interesting_move(move: NeoMove): boolean {
 }
 
 export function is_interesting_nags(nags: number[]): boolean {
-	return nags.contains(NAG_speculative_move);
+	return nags.includes(NAG_speculative_move);
 }
 
 /**
@@ -36,7 +36,7 @@ export function is_poor_move(move: NeoMove): boolean {
 }
 
 export function is_poor_nags(nags: number[]): boolean {
-	return nags.contains(NAG_poor_move);
+	return nags.includes(NAG_poor_move);
 }
 
 /**
@@ -47,7 +47,7 @@ export function is_very_poor_move(move: NeoMove): boolean {
 }
 
 export function is_very_poor_nags(nags: number[]): boolean {
-	return nags.contains(NAG_very_poor_move);
+	return nags.includes(NAG_very_poor_move);
 }
 
 /**
@@ -71,7 +71,7 @@ export function is_good_move(move: NeoMove): boolean {
 }
 
 export function is_good_nags(nags: number[]): boolean {
-	return nags.contains(NAG_good_move);
+	return nags.includes(NAG_good_move);
 }
 
 export function is_excellent_move(move: NeoMove): boolean {
@@ -79,7 +79,11 @@ export function is_excellent_move(move: NeoMove): boolean {
 }
 
 export function is_excellent_nags(nags: number[]): boolean {
-	return nags.contains(NAG_excellent_move);
+	if (Array.isArray(nags)) {
+		return nags.includes(NAG_excellent_move);
+	} else {
+		return false;
+	}
 }
 
 export function move_annotation(move: NeoMove | null): MoveAnnotation | null {

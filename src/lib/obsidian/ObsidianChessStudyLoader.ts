@@ -5,6 +5,7 @@ import { jgn_from_neo } from '../transform/jgn_from_neo';
 import { neo_from_jgn } from '../transform/neo_from_jgn';
 import { NeoStudy } from '../neo/NeoStudy';
 import { JgnStudy } from '../jgn/JgnStudy';
+import { ChessStudyLoader } from '../../components/react/chess-study/ChessStudyLoader';
 
 interface UnwantedMoveProperties {
 	before: string | undefined;
@@ -17,7 +18,7 @@ interface UnwantedMoveProperties {
 /**
  *
  */
-export class ChessStudyLoader {
+export class ObsidianChessStudyLoader implements ChessStudyLoader {
 	/**
 	 * The adapter is an Obsidian thing.
 	 */
@@ -102,7 +103,7 @@ export class ChessStudyLoader {
 		return jgnStudy;
 	}
 
-	async createStudiesFolderIfNotExists() {
+	async createStudiesFolderIfNotExists(): Promise<void> {
 		const folderExists = await this.#adapter.exists(this.#studiesPath);
 
 		if (!folderExists) {
