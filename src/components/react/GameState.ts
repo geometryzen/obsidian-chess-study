@@ -1,3 +1,4 @@
+import { NeoComments } from '../../lib/neo/NeoComments';
 import { NeoMove } from '../../lib/neo/NeoMove';
 import { NeoStudy } from '../../lib/neo/NeoStudy';
 
@@ -11,10 +12,12 @@ export interface GameState {
 	 *
 	 */
 	chessStudy: NeoStudy;
+	chessStudyComments: NeoComments;
 	/**
 	 *
 	 */
 	repertoire: NeoStudy | null;
+	repertoireComments: NeoComments;
 	/**
 	 * Determines whether the comments are visible or not.
 	 */

@@ -9,11 +9,11 @@ import Text from '@tiptap/extension-text'; // Import necessary extensions
 import { generateJSON, JSONContent } from '@tiptap/react';
 import { Chess, PieceSymbol } from 'chess.js';
 import { nanoid } from 'nanoid';
+import { ROOT_FEN } from '../chess-logic/ROOT_FEN';
 import { getChessDataFormat } from '../fen-or-pgn';
 import { JgnMove, JgnVariation } from '../jgn/JgnMove';
 import { JgnStudy } from '../jgn/JgnStudy';
 import { NAG_null, NumericAnnotationGlyph } from '../NumericAnnotationGlyphs';
-import { ROOT_FEN } from '../chess-logic/ROOT_FEN';
 
 /**
  * Convert chess.js to our proprietary format.

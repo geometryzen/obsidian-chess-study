@@ -1,35 +1,34 @@
 import { generateText, JSONContent } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
 import { Chess as ChessPosition, Move } from 'chess.js';
 import { Api as ChessView } from 'chessground/api';
 import { DrawShape } from 'chessground/draw';
+import { Key } from 'chessground/types';
 import * as React from 'react';
 import { useCallback, useMemo, useState } from 'react';
 import { useImmerReducer } from 'use-immer';
-import { ChessStudyPluginSettings } from '../../../settings';
 import { initialize_position } from '../../../lib/chess-logic/initialize_position';
-import { InitialPosition } from '../../../lib/config/InitialPosition';
-import { jgn_to_pgn_string } from '../../../lib/jgn/jgn_to_pgn_string';
-import { find_parent } from '../../../lib/neo/find_parent';
-import { get_move_by_id } from '../../../lib/neo/get_move_by_id';
-import { get_next_move } from '../../../lib/neo/get_next_move';
-import { get_variation_next } from '../../../lib/neo/get_variation_next.js';
-import { get_variation_prev } from '../../../lib/neo/get_variation_prev.js';
-import { has_move_by_id } from '../../../lib/neo/has_move_by_id.js';
-import { initial_move_from_neo_study } from '../../../lib/neo/initial_move_from_neo_study.js';
-import { clone_study } from '../../../lib/neo/clone_study.js';
-import { NeoStudy } from '../../../lib/neo/NeoStudy.js';
-import StarterKit from '@tiptap/starter-kit';
-import { Key } from 'chessground/types';
 import {
 	badgeSvg,
 	MoveAnnotation,
 	moveAnnotationMap,
 } from '../../../lib/classification';
+import { InitialPosition } from '../../../lib/config/InitialPosition';
+import { jgn_to_pgn_string } from '../../../lib/jgn/jgn_to_pgn_string';
+import { clone_study } from '../../../lib/neo/clone_study.js';
+import { find_parent } from '../../../lib/neo/find_parent';
+import { get_move_by_id } from '../../../lib/neo/get_move_by_id';
+import { get_next_move } from '../../../lib/neo/get_next_move';
 import {
 	get_target_move,
 	get_target_move_else_source,
 } from '../../../lib/neo/get_target_move';
+import { get_variation_next } from '../../../lib/neo/get_variation_next.js';
+import { get_variation_prev } from '../../../lib/neo/get_variation_prev.js';
+import { has_move_by_id } from '../../../lib/neo/has_move_by_id.js';
+import { initial_move_from_neo_study } from '../../../lib/neo/initial_move_from_neo_study.js';
 import { nags_annotation } from '../../../lib/neo/nags-helpers';
+import { NeoStudy } from '../../../lib/neo/NeoStudy.js';
 import {
 	annotate_move_bang,
 	annotate_move_bangbang,
@@ -46,20 +45,21 @@ import {
 } from '../../../lib/NumericAnnotationGlyphs';
 import { jgn_from_neo } from '../../../lib/transform/jgn_from_neo';
 import { update_board_view_from_position } from '../../../lib/ui-state/update_board_view_from_position';
+import { ChessStudyPluginSettings } from '../../../settings';
 import {
-	ChessgroundWrapperProps,
 	ChessgroundWrapper,
+	ChessgroundWrapperProps,
 } from '../chessground-wrapper';
 import { ChessStudyEventHandler } from '../ChessStudyEventHandler';
 import { comment_from_game_state } from '../comment_from_game_state';
 import { CommentSection } from '../CommentSection';
 import { createChessStudyEventHandler } from '../createChessStudyEventHandler';
 // import { EvalBar } from '../evaluation-bar';
+import { NeoComments } from '../../../lib/neo/NeoComments';
+import { initialOrientation } from '../../../lib/orientation';
 import { GameState } from '../GameState';
-import { get_current_chessstudy_move } from '../get_current_chessstudy_move';
 import { has_no_moves } from '../has_no_moves';
 import { NeoMovesViewer } from '../NeoMovesViewer';
-import { initialOrientation } from '../../../lib/orientation';
 import { ChessStudyAppConfig, ChessStudyHost } from './ChessStudyHost';
 import { ChessStudyLoader } from './ChessStudyLoader';
 
@@ -79,7 +79,9 @@ interface ChessStudyProps {
 	initialPos: InitialPosition;
 	config: ChessStudyAppConfig;
 	chessStudy: NeoStudy;
+	chessStudyComments: NeoComments;
 	repertoire: NeoStudy | null;
+	repertoireComments: NeoComments;
 	studyLoader: ChessStudyLoader;
 }
 /*
@@ -126,7 +128,9 @@ export const ChessStudy = ({
 	initialPos: initialPosition,
 	config,
 	chessStudy,
+	chessStudyComments,
 	repertoire,
+	repertoireComments,
 	studyLoader,
 }: ChessStudyProps) => {
 	// Parse Obsidian / Code Block Settings
@@ -203,10 +207,12 @@ export const ChessStudy = ({
 		 * Placing this here to illustrate how the game state can migrate toward the tree model.
 		 */
 		chessStudy,
+		chessStudyComments,
 		/**
 		 *
 		 */
 		repertoire,
+		repertoireComments,
 		/**
 		 * In most cases the comments are visible.
 		 * However, in the case of puzzle-like modes, the comments are the hints, and may be hidden.
@@ -243,11 +249,7 @@ export const ChessStudy = ({
 			switch (event.type) {
 				case 'GOTO_NEXT_MOVE': {
 					if (state.currentMove) {
-						const currentMove = get_move_by_id(
-							state.chessStudy,
-							state.currentMove.moveId,
-						);
-						if (get_next_move(currentMove)) {
+						if (get_next_move(state.currentMove)) {
 							state.currentMove = handler.gotoNextMove(state);
 						}
 					} else {
@@ -306,23 +308,19 @@ export const ChessStudy = ({
 				}
 				case 'SYNC_SHAPES': {
 					state.chessStudy = clone_study(state.chessStudy);
-					const currentChessStudyMove = get_current_chessstudy_move(state);
-					if (currentChessStudyMove) {
+					if (state.currentMove) {
 						const currentRepertoireMove = get_target_move(
-							currentChessStudyMove,
+							state.currentMove,
 							state.chessStudy,
 							state.repertoire,
 							null,
 						);
 						if (currentRepertoireMove) {
 							currentRepertoireMove.shapes = event.shapes;
-							currentChessStudyMove.shapes = [];
+							state.currentMove.shapes = [];
 						} else {
-							currentChessStudyMove.shapes = event.shapes;
+							state.currentMove.shapes = event.shapes;
 						}
-						// Isn't this redundant? Didn't we just get the current move?
-						// Caution: The issue may be that we have changed the comment of the current move.
-						state.currentMove = currentChessStudyMove;
 					} else {
 						// We should be allowed to have shapes in the
 						state.chessStudy.shapes = event.shapes;
@@ -331,10 +329,9 @@ export const ChessStudy = ({
 				}
 				case 'SYNC_COMMENT': {
 					state.chessStudy = clone_study(state.chessStudy);
-					const currentChessStudyMove = get_current_chessstudy_move(state);
-					if (currentChessStudyMove) {
+					if (state.currentMove) {
 						const currentRepertoireMove = get_target_move(
-							currentChessStudyMove,
+							state.currentMove,
 							state.chessStudy,
 							state.repertoire,
 							null,
@@ -344,28 +341,53 @@ export const ChessStudy = ({
 							if (strval.trim().length > 0) {
 								// The comment is genuine is visible to the user.
 								if (currentRepertoireMove) {
-									currentRepertoireMove.comment = event.comment;
-									currentChessStudyMove.comment = event.comment;
+									state.repertoireComments = state.repertoireComments.setByMoveId(
+										currentRepertoireMove.moveId,
+										event.comment,
+										true,
+									);
+									state.chessStudyComments = state.chessStudyComments.setByMoveId(
+										state.currentMove.moveId,
+										event.comment,
+										true,
+									);
 								} else {
-									currentChessStudyMove.comment = event.comment;
+									state.chessStudyComments = state.chessStudyComments.setByMoveId(
+										state.currentMove.moveId,
+										event.comment,
+										true,
+									);
 								}
 							} else {
 								// The comment is a blank string.
 								// TODO: Experiment with undefined in order to remove the property and make the file compact.
 								if (currentRepertoireMove) {
-									currentRepertoireMove.comment = null;
-									currentChessStudyMove.comment = null;
+									state.repertoireComments = state.repertoireComments.setByMoveId(
+										currentRepertoireMove.moveId,
+										null,
+										true,
+									);
+									state.chessStudyComments = state.chessStudyComments.setByMoveId(
+										state.currentMove.moveId,
+										null,
+										true,
+									);
 								} else {
-									currentChessStudyMove.comment = null;
+									state.chessStudyComments = state.chessStudyComments.setByMoveId(
+										state.currentMove.moveId,
+										null,
+										true,
+									);
 								}
 							}
 						} else {
 							// the comment is null or perhaps undefined
-							currentChessStudyMove.comment = null;
+							state.chessStudyComments = state.chessStudyComments.setByMoveId(
+								state.currentMove.moveId,
+								null,
+								true,
+							);
 						}
-						// Isn't this redundant? Didn't we just get the current move?
-						// Caution: The issue may be that we have changed the comment of the current move.
-						state.currentMove = currentChessStudyMove;
 					} else {
 						// When there is no current move then we apply the comment to the game itself.
 						if (event.comment) {
@@ -389,52 +411,51 @@ export const ChessStudy = ({
 					console.log(event.type, event.classification, event.moveId);
 					if (has_no_moves(state)) return state;
 					state.chessStudy = clone_study(state.chessStudy);
-					const currentChessStudyMove = get_current_chessstudy_move(state);
-					if (currentChessStudyMove) {
+					if (state.currentMove) {
 						const move = get_target_move_else_source(
-							currentChessStudyMove,
+							state.currentMove,
 							chessStudy,
 							repertoire,
 						);
 						switch (event.classification) {
 							case 'qmarkqmark': {
-								currentChessStudyMove.nags = move.nags = annotate_move_qmarkqmark(
+								state.currentMove.nags = move.nags = annotate_move_qmarkqmark(
 									move.nags as NumericAnnotationGlyph[],
 								);
 								break;
 							}
 							case 'bangbang': {
-								currentChessStudyMove.nags = move.nags = annotate_move_bangbang(
+								state.currentMove.nags = move.nags = annotate_move_bangbang(
 									move.nags as NumericAnnotationGlyph[],
 								);
 								break;
 							}
 							case 'bang': {
-								currentChessStudyMove.nags = move.nags = annotate_move_bang(
+								state.currentMove.nags = move.nags = annotate_move_bang(
 									move.nags as NumericAnnotationGlyph[],
 								);
 								break;
 							}
 							case 'bangqmark': {
-								currentChessStudyMove.nags = move.nags = annotate_move_bangqmark(
+								state.currentMove.nags = move.nags = annotate_move_bangqmark(
 									move.nags as NumericAnnotationGlyph[],
 								);
 								break;
 							}
 							case 'qmarkbang': {
-								currentChessStudyMove.nags = move.nags = annotate_move_qmarkbang(
+								state.currentMove.nags = move.nags = annotate_move_qmarkbang(
 									move.nags as NumericAnnotationGlyph[],
 								);
 								break;
 							}
 							case 'qmark': {
-								currentChessStudyMove.nags = move.nags = annotate_move_qmark(
+								state.currentMove.nags = move.nags = annotate_move_qmark(
 									move.nags as NumericAnnotationGlyph[],
 								);
 								break;
 							}
 							default: {
-								currentChessStudyMove.nags = move.nags = remove_move_annotations(
+								state.currentMove.nags = move.nags = remove_move_annotations(
 									move.nags as NumericAnnotationGlyph[],
 								);
 							}
@@ -455,22 +476,21 @@ export const ChessStudy = ({
 				}
 				case 'EVALUATE_MOVE': {
 					state.chessStudy = clone_study(state.chessStudy);
-					const currentChessStudyMove = get_current_chessstudy_move(state);
-					if (currentChessStudyMove) {
+					if (state.currentMove) {
 						const move = get_target_move_else_source(
-							currentChessStudyMove,
+							state.currentMove,
 							state.chessStudy,
 							state.repertoire,
 						);
 						switch (event.direction) {
 							case 1: {
-								currentChessStudyMove.nags = move.nags = increase_move_evaluation(
+								state.currentMove.nags = move.nags = increase_move_evaluation(
 									move.nags as NumericAnnotationGlyph[],
 								);
 								break;
 							}
 							case -1: {
-								currentChessStudyMove.nags = move.nags = decrease_move_evaluation(
+								state.currentMove.nags = move.nags = decrease_move_evaluation(
 									move.nags as NumericAnnotationGlyph[],
 								);
 								break;
@@ -481,22 +501,21 @@ export const ChessStudy = ({
 				}
 				case 'EVALUATE_POSITION': {
 					state.chessStudy = clone_study(state.chessStudy);
-					const currentChessStudyMove = get_current_chessstudy_move(state);
-					if (currentChessStudyMove) {
+					if (state.currentMove) {
 						const move = get_target_move_else_source(
-							currentChessStudyMove,
+							state.currentMove,
 							state.chessStudy,
 							state.repertoire,
 						);
 						switch (event.direction) {
 							case 1: {
-								currentChessStudyMove.nags = move.nags = increase_position_evaluation(
+								state.currentMove.nags = move.nags = increase_position_evaluation(
 									move.nags as NumericAnnotationGlyph[],
 								);
 								break;
 							}
 							case -1: {
-								currentChessStudyMove.nags = move.nags = decrease_position_evaluation(
+								state.currentMove.nags = move.nags = decrease_position_evaluation(
 									move.nags as NumericAnnotationGlyph[],
 								);
 								break;
@@ -507,24 +526,26 @@ export const ChessStudy = ({
 				}
 				case 'PROMOTE_LINE': {
 					state.chessStudy = clone_study(state.chessStudy);
-					const move = get_current_chessstudy_move(state);
-					if (move) {
-						const other = get_variation_prev(state.chessStudy.root, move);
+					if (state.currentMove) {
+						const other = get_variation_prev(
+							state.chessStudy.root,
+							state.currentMove,
+						);
 						if (other) {
 							const uber = find_parent(state.chessStudy.root, other);
 							if (uber) {
-								other.right = move.right;
+								other.right = state.currentMove.right;
 								if (uber.right === other) {
-									uber.right = move;
+									uber.right = state.currentMove;
 								} else {
-									uber.left = move;
+									uber.left = state.currentMove;
 								}
-								move.right = other;
+								state.currentMove.right = other;
 							} else {
 								// The other was the root, now the root will be the move.
-								other.right = move.right;
-								move.right = other;
-								state.chessStudy.root = move;
+								other.right = state.currentMove.right;
+								state.currentMove.right = other;
+								state.chessStudy.root = state.currentMove;
 							}
 						} else {
 							// You can't promote a line if it does not have a superior variation.
@@ -534,23 +555,22 @@ export const ChessStudy = ({
 				}
 				case 'DEMOTE_LINE': {
 					state.chessStudy = clone_study(state.chessStudy);
-					const move = get_current_chessstudy_move(state);
-					if (move) {
-						const other = get_variation_next(move);
+					if (state.currentMove) {
+						const other = get_variation_next(state.currentMove);
 						if (other) {
-							const uber = find_parent(state.chessStudy.root, move);
+							const uber = find_parent(state.chessStudy.root, state.currentMove);
 							if (uber) {
-								move.right = other.right;
-								if (uber.right === move) {
+								state.currentMove.right = other.right;
+								if (uber.right === state.currentMove) {
 									uber.right = other;
 								} else {
 									uber.left = other;
 								}
-								other.right = move;
+								other.right = state.currentMove;
 							} else {
 								// The move was the root, now the root will be the other.
-								move.right = other.right;
-								other.right = move;
+								state.currentMove.right = other.right;
+								other.right = state.currentMove;
 								state.chessStudy.root = other;
 							}
 						} else {
@@ -573,9 +593,17 @@ export const ChessStudy = ({
 
 	const onSaveButtonClick = useCallback(async () => {
 		try {
-			await studyLoader.saveNeoStudy(gameState.chessStudy, chessStudyId);
+			await studyLoader.saveNeoStudy(
+				gameState.chessStudy,
+				gameState.chessStudyComments,
+				chessStudyId,
+			);
 			if (gameState.repertoire) {
-				await studyLoader.saveNeoStudy(gameState.repertoire, repertoireId);
+				await studyLoader.saveNeoStudy(
+					gameState.repertoire,
+					gameState.repertoireComments,
+					repertoireId,
+				);
 			}
 			host.notice('Save successfull!');
 		} catch (e) {
@@ -587,11 +615,13 @@ export const ChessStudy = ({
 		repertoireId,
 		studyLoader,
 		gameState.chessStudy,
+		gameState.chessStudyComments,
 		gameState.repertoire,
+		gameState.repertoireComments,
 	]);
 
 	const autoShapes: DrawShape[] = useMemo(() => {
-		const move = get_current_chessstudy_move(gameState);
+		const move = gameState.currentMove;
 
 		if (!move) return [];
 
@@ -613,11 +643,12 @@ export const ChessStudy = ({
 				customSvg: badgeSvg(mark.glyph, mark.color),
 			},
 		];
-	}, [/*drawnMoveIds, */ gameState]);
+	}, [/*drawnMoveIds, */ gameState.currentMove]);
 
 	const moveLabel = useMemo(
 		() => {
-			const move = get_current_chessstudy_move(gameState);
+			console.log('Updating the move Label...');
+			const move = gameState.currentMove;
 			if (move) {
 				return move?.san;
 			} else {
@@ -632,8 +663,13 @@ export const ChessStudy = ({
 				initialMoveNumber
 			)},
 			*/
-		[gameState],
+		[gameState.currentMove],
 	);
+
+	const currentComment = useMemo(() => {
+		console.log('Updating currentComment...');
+		return comment_from_game_state(gameState);
+	}, [gameState]);
 
 	return (
 		<div className="chess-study">
@@ -663,7 +699,7 @@ export const ChessStudy = ({
 						<NeoMovesViewer
 							chessStudy={gameState.chessStudy}
 							repertoire={gameState.repertoire}
-							currentMoveId={gameState.currentMove?.moveId ?? null}
+							currentMove={gameState.currentMove}
 							initialPlayer={initialPlayer}
 							rootMoveNumber={rootMoveNumber}
 							isVisible={!gameState.isNotationHidden}
@@ -694,10 +730,13 @@ export const ChessStudy = ({
 							}}
 							onCopyPgnButtonClick={() => {
 								try {
-									// We currently onle have a serializer from JGN to PGN.
+									// We currently only have a serializer from JGN to PGN.
 									// So we must convert our NEO structure to JGN and then serialize to PGN.
 									// TODO: neo_to_pgn_string function.
-									const jgn = jgn_from_neo(gameState.chessStudy);
+									const jgn = jgn_from_neo(
+										gameState.chessStudy,
+										gameState.chessStudyComments,
+									);
 									const pgn_string = jgn_to_pgn_string(jgn);
 									navigator.clipboard
 										.writeText(pgn_string)
@@ -760,7 +799,7 @@ export const ChessStudy = ({
 			</div>
 			{!gameState.isCommentsHidden && (
 				<CommentSection
-					currentComment={comment_from_game_state(gameState)}
+					currentComment={currentComment}
 					setComments={(comment: JSONContent) =>
 						dispatch({ type: 'SYNC_COMMENT', comment: comment })
 					}

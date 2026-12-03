@@ -172,7 +172,9 @@ export const Controls = (props: ControlProps) => {
 					<button
 						className="cs-icon-button"
 						title="Delete Current Move"
-						onClick={() => props.onDeleteButtonClick(props.currentMoveId as string)}
+						onClick={() =>
+							props.onDeleteButtonClick(props.currentMove?.moveId as string)
+						}
 					>
 						<Delete color="purple" strokeWidth={'2px'} size={buttonSize} />
 					</button>

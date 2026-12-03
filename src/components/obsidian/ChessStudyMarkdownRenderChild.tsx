@@ -7,6 +7,7 @@ import { ChessStudy } from '../react/chess-study/ChessStudy';
 import { ChessStudyAppConfig } from '../react/chess-study/ChessStudyHost';
 import { ChessStudyPluginHost } from './ChessStudyPluginHost';
 import { ChessStudyLoader } from '../react/chess-study/ChessStudyLoader';
+import { NeoComments } from '../../lib/neo/NeoComments';
 
 /**
  * This is not the Obsidian Plugin.
@@ -19,10 +20,12 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 	app: App;
 	settings: ChessStudyPluginSettings;
 	readonly #chessStudy: NeoStudy;
+	readonly #chessStudyComments: NeoComments;
 	/**
 	 * The optional repertoire that provides meta information for the chess study.
 	 */
 	readonly #repertoire: NeoStudy | null;
+	readonly #repertoireComments: NeoComments;
 	readonly #studyLoader: ChessStudyLoader;
 
 	/**
@@ -33,6 +36,9 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 	 * @param app
 	 * @param settings
 	 * @param chessStudy
+	 * @param chessStudyComments
+	 * @param repertoire
+	 * @param repertoireComments
 	 * @param studyLoader
 	 */
 	constructor(
@@ -41,16 +47,20 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 		app: App,
 		settings: ChessStudyPluginSettings,
 		chessStudy: NeoStudy,
+		chessStudyComments: NeoComments,
 		repertoire: NeoStudy | null,
+		repertoireComments: NeoComments,
 		studyLoader: ChessStudyLoader,
 	) {
 		super(containerEL);
 		this.source = source;
 		this.app = app;
-		this.#host = new ChessStudyPluginHost(app);
+		this.#host = new ChessStudyPluginHost();
 		this.settings = settings;
 		this.#chessStudy = chessStudy;
+		this.#chessStudyComments = chessStudyComments;
 		this.#repertoire = repertoire;
+		this.#repertoireComments = repertoireComments;
 		this.#studyLoader = studyLoader;
 	}
 
@@ -76,7 +86,9 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 				initialPos={config.initialPosition}
 				config={config}
 				chessStudy={this.#chessStudy}
+				chessStudyComments={this.#chessStudyComments}
 				repertoire={this.#repertoire}
+				repertoireComments={this.#repertoireComments}
 				studyLoader={this.#studyLoader}
 			/>,
 			/*

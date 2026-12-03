@@ -23,12 +23,12 @@ export function comment_from_game_state(
 			null,
 		);
 		if (currentRepertoireMove) {
-			if (currentRepertoireMove.comment) {
-				return currentRepertoireMove.comment;
+			if (state.repertoireComments.hasByMoveId(currentRepertoireMove.moveId)) {
+				return state.repertoireComments.getByMoveId(currentRepertoireMove.moveId);
 			} else {
 				if (state.currentMove) {
-					if (state.currentMove.comment) {
-						return state.currentMove.comment;
+					if (state.chessStudyComments.hasByMoveId(state.currentMove.moveId)) {
+						return state.chessStudyComments.getByMoveId(state.currentMove.moveId);
 					} else {
 						return null;
 					}

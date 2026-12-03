@@ -1,4 +1,4 @@
-import { App, Notice, parseYaml } from 'obsidian';
+import { Notice, parseYaml } from 'obsidian';
 import { ChessStudyPluginSettings } from '../../settings';
 import {
 	ChessStudyAppConfig,
@@ -6,7 +6,7 @@ import {
 } from '../react/chess-study/ChessStudyHost';
 
 export class ChessStudyPluginHost implements ChessStudyHost {
-	constructor(readonly app: App) {}
+	constructor() {}
 	/**
 	 *
 	 * @param message

@@ -1,3 +1,4 @@
+import { NeoMove } from '../../lib/neo/NeoMove';
 import { NeoStudy } from '../../lib/neo/NeoStudy';
 import { ControlProps } from './ControlsProps';
 
@@ -10,7 +11,7 @@ export interface NeoMovesViewerProps extends ControlProps {
 	/**
 	 *
 	 */
-	currentMoveId: string | null;
+	currentMove: NeoMove | null;
 	/**
 	 * The player to move in the initial position.
 	 */

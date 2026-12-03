@@ -1,4 +1,3 @@
-import { JSONContent } from '@tiptap/react';
 import { DrawShape } from 'chessground/draw';
 
 export class NeoMove {
@@ -14,10 +13,6 @@ export class NeoMove {
 	 * The color of the piece that was moved.
 	 */
 	readonly color: 'w' | 'b';
-	/**
-	 * The comment after this move was made.
-	 */
-	comment: JSONContent | null;
 	/**
 	 * The evaluation of the position after this move has been made.
 	 */
@@ -72,10 +67,6 @@ export class NeoMove {
 		 */
 		color: 'w' | 'b',
 		/**
-		 * The comment after this move was made.
-		 */
-		comment: JSONContent | null,
-		/**
 		 * The evaluation of the position after this move has been made.
 		 */
 		evaluation: number | undefined,
@@ -119,7 +110,6 @@ export class NeoMove {
 		this.after = after;
 		this.clock = clock;
 		this.color = color;
-		this.comment = comment;
 		this.evaluation = evaluation;
 		this.from = from;
 		this.moveId = id;

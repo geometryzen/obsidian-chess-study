@@ -10,7 +10,8 @@ function deserializePreOrderRecursive(
 		return null;
 	}
 
-	const node = node_from_move_and_links(arr[i[0]]!, null, null);
+	const move = arr[i[0]]!;
+	const node = node_from_move_and_links(move, null, null);
 	i[0]++;
 
 	node.left = deserializePreOrderRecursive(i, arr);

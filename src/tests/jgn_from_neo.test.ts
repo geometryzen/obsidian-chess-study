@@ -6,6 +6,7 @@ import { JgnStudy } from '../lib/jgn/JgnStudy';
 import { jgn_from_neo } from '../lib/transform/jgn_from_neo';
 import { NeoStudy } from '../lib/neo/NeoStudy';
 import { NeoMove } from '../lib/neo/NeoMove';
+import { NeoComments } from '../lib/neo/NeoComments';
 
 describe('jgn_from_neo', () => {
 	test('headers', () => {
@@ -18,6 +19,8 @@ describe('jgn_from_neo', () => {
 		headers['Black'] = '?';
 		headers['Result'] = '*';
 
+		const comments = new NeoComments();
+
 		const model = new NeoStudy(
 			null,
 			[],
@@ -25,7 +28,7 @@ describe('jgn_from_neo', () => {
 			null,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
-		const json: JgnStudy = jgn_from_neo(model);
+		const json: JgnStudy = jgn_from_neo(model, comments);
 		expect(json.comment).toBe(model.comment);
 		expect(json.headers).toBe(model.headers);
 		expect(json.moves).toStrictEqual([]);
@@ -40,6 +43,8 @@ describe('jgn_from_neo', () => {
 		headers['White'] = '?';
 		headers['Black'] = '?';
 		headers['Result'] = '*';
+
+		const comments = new NeoComments();
 
 		const after = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 		const clock = '';
@@ -59,7 +64,6 @@ describe('jgn_from_neo', () => {
 			after,
 			clock,
 			color,
-			comment,
 			evaluation,
 			from,
 			id,
@@ -71,6 +75,7 @@ describe('jgn_from_neo', () => {
 			left,
 			right,
 		);
+		comments.setByMoveId(root.moveId, comment);
 
 		const model = new NeoStudy(
 			null,
@@ -79,7 +84,7 @@ describe('jgn_from_neo', () => {
 			root,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
-		const json: JgnStudy = jgn_from_neo(model);
+		const json: JgnStudy = jgn_from_neo(model, comments);
 
 		expect(json.comment).toBe(model.comment);
 		expect(json.headers).toBe(model.headers);
@@ -110,6 +115,8 @@ describe('jgn_from_neo', () => {
 		headers['Black'] = '?';
 		headers['Result'] = '*';
 
+		const comments = new NeoComments();
+
 		const black_after =
 			'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
 		const black_clock = '';
@@ -129,7 +136,6 @@ describe('jgn_from_neo', () => {
 			black_after,
 			black_clock,
 			black_color,
-			black_comment,
 			black_evaluation,
 			black_from,
 			black_id,
@@ -141,6 +147,7 @@ describe('jgn_from_neo', () => {
 			black_left,
 			black_right,
 		);
+		comments.setByMoveId(black_node.moveId, black_comment);
 
 		const white_after =
 			'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
@@ -161,7 +168,6 @@ describe('jgn_from_neo', () => {
 			white_after,
 			white_clock,
 			white_color,
-			white_comment,
 			white_evaluation,
 			white_from,
 			white_id,
@@ -173,6 +179,7 @@ describe('jgn_from_neo', () => {
 			white_left,
 			white_right,
 		);
+		comments.setByMoveId(white_node.moveId, white_comment);
 
 		const model = new NeoStudy(
 			null,
@@ -181,7 +188,7 @@ describe('jgn_from_neo', () => {
 			white_node,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
-		const json: JgnStudy = jgn_from_neo(model);
+		const json: JgnStudy = jgn_from_neo(model, comments);
 
 		expect(json.comment).toBe(model.comment);
 		expect(json.headers).toBe(model.headers);
@@ -226,6 +233,8 @@ describe('jgn_from_neo', () => {
 		headers['Black'] = '?';
 		headers['Result'] = '*';
 
+		const comments = new NeoComments();
+
 		const d4_after =
 			'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
 		const d4_clock = '';
@@ -243,7 +252,6 @@ describe('jgn_from_neo', () => {
 			d4_after,
 			d4_clock,
 			d4_color,
-			d4_comment,
 			d4_evaluation,
 			d4_from,
 			d4_id,
@@ -255,6 +263,7 @@ describe('jgn_from_neo', () => {
 			null,
 			null,
 		);
+		comments.setByMoveId(d4_node.moveId, d4_comment);
 
 		const e4_after = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 		const e4_clock = '';
@@ -272,7 +281,6 @@ describe('jgn_from_neo', () => {
 			e4_after,
 			e4_clock,
 			e4_color,
-			e4_comment,
 			e4_evaluation,
 			e4_from,
 			e4_id,
@@ -284,6 +292,7 @@ describe('jgn_from_neo', () => {
 			null,
 			d4_node,
 		);
+		comments.setByMoveId(e4_node.moveId, e4_comment);
 
 		const model = new NeoStudy(
 			null,
@@ -292,7 +301,7 @@ describe('jgn_from_neo', () => {
 			e4_node,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
-		const jgn: JgnStudy = jgn_from_neo(model);
+		const jgn: JgnStudy = jgn_from_neo(model, comments);
 
 		expect(jgn.comment).toBe(model.comment);
 		expect(jgn.headers).toBe(model.headers);

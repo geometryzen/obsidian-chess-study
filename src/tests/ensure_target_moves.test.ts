@@ -8,6 +8,7 @@ import { ensure_target_moves } from '../lib/neo/ensure_target_moves';
 import { NeoMove } from '../lib/neo/NeoMove';
 import { compile_pgn_or_fen } from '../lib/parsing/compile_pgn_or_fen';
 import { neo_from_jgn } from '../lib/transform/neo_from_jgn';
+import { NeoComments } from '../lib/neo/NeoComments';
 
 function simple_pgn(moves: string): string {
 	return `[Event "?"]\n[Site "?"]\n[Date "????.??.??"]\n[Round "?"]\n[White "?"]\n[Black "?"]\n[Result "*"]\n\n${moves}`;
@@ -23,6 +24,7 @@ describe('ensure_target_move', () => {
 			null,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
+		const sourceComments = new NeoComments();
 
 		const targetStudy = new NeoStudy(
 			null,
@@ -31,13 +33,14 @@ describe('ensure_target_move', () => {
 			null,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
+		const targetComments = new NeoComments();
 
 		ensure_target_moves(sourceStudy, targetStudy);
 
-		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy);
+		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy, sourceComments);
 		const sourcePgn = jgn_to_pgn_string(sourceJgn);
 
-		const targetJgn: JgnStudy = jgn_from_neo(targetStudy);
+		const targetJgn: JgnStudy = jgn_from_neo(targetStudy, targetComments);
 		const targetPgn = jgn_to_pgn_string(targetJgn);
 
 		expect(sourcePgn).toBe(
@@ -54,7 +57,6 @@ describe('ensure_target_move', () => {
 			'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
 			undefined,
 			'w',
-			null,
 			undefined,
 			'e2', // from
 			nanoid(),
@@ -73,6 +75,7 @@ describe('ensure_target_move', () => {
 			source_e4_root,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
+		const sourceComments = new NeoComments();
 
 		const targetStudy = new NeoStudy(
 			null,
@@ -81,13 +84,14 @@ describe('ensure_target_move', () => {
 			null,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
+		const targetComments = new NeoComments();
 
 		ensure_target_moves(sourceStudy, targetStudy);
 
-		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy);
+		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy, sourceComments);
 		const sourcePgn = jgn_to_pgn_string(sourceJgn);
 
-		const targetJgn: JgnStudy = jgn_from_neo(targetStudy);
+		const targetJgn: JgnStudy = jgn_from_neo(targetStudy, targetComments);
 		const targetPgn = jgn_to_pgn_string(targetJgn);
 
 		expect(sourcePgn).toBe(
@@ -104,7 +108,6 @@ describe('ensure_target_move', () => {
 			'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
 			undefined,
 			'w',
-			null,
 			undefined,
 			'e2', // from
 			nanoid(),
@@ -123,6 +126,7 @@ describe('ensure_target_move', () => {
 			source_e4_root,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
+		const sourceComments = new NeoComments();
 
 		const targetStudy = new NeoStudy(
 			null,
@@ -131,13 +135,14 @@ describe('ensure_target_move', () => {
 			null,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
+		const targetComments = new NeoComments();
 
 		ensure_target_moves(sourceStudy, targetStudy);
 
-		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy);
+		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy, sourceComments);
 		const sourcePgn = jgn_to_pgn_string(sourceJgn);
 
-		const targetJgn: JgnStudy = jgn_from_neo(targetStudy);
+		const targetJgn: JgnStudy = jgn_from_neo(targetStudy, targetComments);
 		const targetPgn = jgn_to_pgn_string(targetJgn);
 
 		expect(sourcePgn).toBe(
@@ -154,7 +159,6 @@ describe('ensure_target_move', () => {
 			'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
 			undefined,
 			'w',
-			null,
 			undefined,
 			'e2', // from
 			nanoid(),
@@ -173,12 +177,12 @@ describe('ensure_target_move', () => {
 			source_e4_root,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
+		const sourceComments = new NeoComments();
 
 		const target_e4_root = new NeoMove(
 			'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
 			undefined,
 			'w',
-			null,
 			undefined,
 			'e2', // from
 			nanoid(),
@@ -197,13 +201,14 @@ describe('ensure_target_move', () => {
 			target_e4_root,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
+		const targetComments = new NeoComments();
 
 		ensure_target_moves(sourceStudy, targetStudy);
 
-		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy);
+		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy, sourceComments);
 		const sourcePgn = jgn_to_pgn_string(sourceJgn);
 
-		const targetJgn: JgnStudy = jgn_from_neo(targetStudy);
+		const targetJgn: JgnStudy = jgn_from_neo(targetStudy, targetComments);
 		const targetPgn = jgn_to_pgn_string(targetJgn);
 
 		expect(sourcePgn).toBe(
@@ -221,7 +226,6 @@ describe('ensure_target_move', () => {
 			'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
 			undefined,
 			'w',
-			null,
 			undefined,
 			'e2', // from
 			nanoid(),
@@ -240,12 +244,12 @@ describe('ensure_target_move', () => {
 			source_e4_root,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
+		const sourceComments = new NeoComments();
 
 		const target_d4_root = new NeoMove(
 			'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1',
 			undefined,
 			'w',
-			null,
 			undefined,
 			'd2', // from
 			nanoid(),
@@ -264,13 +268,14 @@ describe('ensure_target_move', () => {
 			target_d4_root,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
+		const targetComments = new NeoComments();
 
 		ensure_target_moves(sourceStudy, targetStudy);
 
-		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy);
+		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy, sourceComments);
 		const sourcePgn = jgn_to_pgn_string(sourceJgn);
 
-		const targetJgn: JgnStudy = jgn_from_neo(targetStudy);
+		const targetJgn: JgnStudy = jgn_from_neo(targetStudy, targetComments);
 		const targetPgn = jgn_to_pgn_string(targetJgn);
 
 		expect(sourcePgn).toBe(
@@ -288,7 +293,6 @@ describe('ensure_target_move', () => {
 			'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
 			undefined,
 			'w',
-			null,
 			undefined,
 			'e2', // from
 			nanoid(),
@@ -304,7 +308,6 @@ describe('ensure_target_move', () => {
 			'rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
 			undefined,
 			'b',
-			null,
 			undefined,
 			'e7', // from
 			nanoid(),
@@ -324,12 +327,12 @@ describe('ensure_target_move', () => {
 			source_e4_root,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
+		const sourceComments = new NeoComments();
 
 		const target_e4_root = new NeoMove(
 			'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
 			undefined,
 			'w',
-			null,
 			undefined,
 			'e2', // from
 			nanoid(),
@@ -348,13 +351,14 @@ describe('ensure_target_move', () => {
 			target_e4_root,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
+		const targetComments = new NeoComments();
 
 		ensure_target_moves(sourceStudy, targetStudy);
 
-		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy);
+		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy, sourceComments);
 		const sourcePgn = jgn_to_pgn_string(sourceJgn);
 
-		const targetJgn: JgnStudy = jgn_from_neo(targetStudy);
+		const targetJgn: JgnStudy = jgn_from_neo(targetStudy, targetComments);
 		const targetPgn = jgn_to_pgn_string(targetJgn);
 
 		expect(sourcePgn).toBe(
@@ -366,51 +370,57 @@ describe('ensure_target_move', () => {
 		);
 	});
 	test('002 - adding a next move', () => {
-		const sourceStudy = neo_from_jgn(compile_pgn_or_fen('1. e4 e6'));
-		const targetStudy = neo_from_jgn(compile_pgn_or_fen('1. e4'));
+		const { model: sourceStudy, comments: sourceComments } = neo_from_jgn(
+			compile_pgn_or_fen('1. e4 e6'),
+		);
+		const { model: targetStudy, comments: targetComments } = neo_from_jgn(
+			compile_pgn_or_fen('1. e4'),
+		);
 
 		ensure_target_moves(sourceStudy, targetStudy);
 
-		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy);
+		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy, sourceComments);
 		const sourcePgn = jgn_to_pgn_string(sourceJgn);
 
-		const targetJgn: JgnStudy = jgn_from_neo(targetStudy);
+		const targetJgn: JgnStudy = jgn_from_neo(targetStudy, targetComments);
 		const targetPgn = jgn_to_pgn_string(targetJgn);
 
 		expect(sourcePgn).toBe(simple_pgn('1. e4 1... e6 *'));
 		expect(targetPgn).toBe(simple_pgn('1. e4 1... e6 *'));
 	});
 	test('003 -- adding several next moves', () => {
-		const sourceStudy = neo_from_jgn(
+		const { model: sourceStudy, comments: sourceComments } = neo_from_jgn(
 			compile_pgn_or_fen('1. e4 e6 2. d4 d5 3. e5'),
 		);
-		const targetStudy = neo_from_jgn(compile_pgn_or_fen('1. e4'));
+		const { model: targetStudy, comments: targetComments } = neo_from_jgn(
+			compile_pgn_or_fen('1. e4'),
+		);
 
 		ensure_target_moves(sourceStudy, targetStudy);
 
-		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy);
+		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy, sourceComments);
 		const sourcePgn = jgn_to_pgn_string(sourceJgn);
 
-		const targetJgn: JgnStudy = jgn_from_neo(targetStudy);
+		const targetJgn: JgnStudy = jgn_from_neo(targetStudy, targetComments);
 		const targetPgn = jgn_to_pgn_string(targetJgn);
 
 		expect(sourcePgn).toBe(simple_pgn('1. e4 1... e6 2. d4 2... d5 3. e5 *'));
 		expect(targetPgn).toBe(simple_pgn('1. e4 1... e6 2. d4 2... d5 3. e5 *'));
 	});
 	test('004 - adding a variation', () => {
-		const sourceStudy = neo_from_jgn(
+		const { model: sourceStudy, comments: sourceComments } = neo_from_jgn(
 			compile_pgn_or_fen('1. e4 e6 2. d4 d5 3. f3'),
 		);
-		const targetStudy = neo_from_jgn(
+		const { model: targetStudy, comments: targetComments } = neo_from_jgn(
 			compile_pgn_or_fen('1. e4 e6 2. d4 d5 3. e5'),
 		);
 
 		ensure_target_moves(sourceStudy, targetStudy);
 
-		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy);
+		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy, sourceComments);
 		const sourcePgn = jgn_to_pgn_string(sourceJgn);
 
-		const targetJgn: JgnStudy = jgn_from_neo(targetStudy);
+		const targetJgn: JgnStudy = jgn_from_neo(targetStudy, targetComments);
 		const targetPgn = jgn_to_pgn_string(targetJgn);
 
 		expect(sourcePgn).toBe(simple_pgn('1. e4 1... e6 2. d4 2... d5 3. f3 *'));
@@ -419,17 +429,19 @@ describe('ensure_target_move', () => {
 		);
 	});
 	test('005 - adding a variations', () => {
-		const sourceStudy = neo_from_jgn(
+		const { model: sourceStudy, comments: sourceComments } = neo_from_jgn(
 			compile_pgn_or_fen('1. e4 1... e6 (1... c6 2. d4) *'),
 		);
-		const targetStudy = neo_from_jgn(compile_pgn_or_fen('1. e4 *'));
+		const { model: targetStudy, comments: targetComments } = neo_from_jgn(
+			compile_pgn_or_fen('1. e4 *'),
+		);
 
 		ensure_target_moves(sourceStudy, targetStudy);
 
-		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy);
+		const sourceJgn: JgnStudy = jgn_from_neo(sourceStudy, sourceComments);
 		const sourcePgn = jgn_to_pgn_string(sourceJgn);
 
-		const targetJgn: JgnStudy = jgn_from_neo(targetStudy);
+		const targetJgn: JgnStudy = jgn_from_neo(targetStudy, targetComments);
 		const targetPgn = jgn_to_pgn_string(targetJgn);
 
 		expect(sourcePgn).toBe(simple_pgn('1. e4 1... e6 (1... c6 2. d4) *'));

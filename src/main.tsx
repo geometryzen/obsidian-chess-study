@@ -17,7 +17,10 @@ import 'chessground/assets/chessground.brown.css';
 import 'chessground/assets/chessground.cburnett.css';
 import '../assets/board/green.css';
 import '../assets/board/themes.css';
+import { ChessStudyPluginHost } from './components/obsidian/ChessStudyPluginHost';
 import { DEFAULT_CHESS_STUDY_PLUGIN_SETTINGS } from './components/obsidian/DEFAULT_CHESS_STUDY_PLUGIN_SETTINGS';
+import { ChessStudyHost } from './components/react/chess-study/ChessStudyHost';
+import { ChessStudyLoader } from './components/react/chess-study/ChessStudyLoader';
 import { shutdownEngine } from './components/react/evaluation-bar/engine';
 import { ROOT_FEN } from './lib/chess-logic/ROOT_FEN';
 import {
@@ -37,14 +40,11 @@ import {
 } from './lib/config/InitialPosition';
 import { JgnStudy } from './lib/jgn/JgnStudy';
 import { ensure_target_moves } from './lib/neo/ensure_target_moves';
-import { NeoStudy } from './lib/neo/NeoStudy';
+import { NeoComments } from './lib/neo/NeoComments';
 import { ObsidianChessStudyLoader } from './lib/obsidian/ObsidianChessStudyLoader';
 import { compile_pgn_or_fen } from './lib/parsing/compile_pgn_or_fen';
 import './main.css';
 import { BoardOrientation, ChessStudyPluginSettings } from './settings';
-import { ChessStudyHost } from './components/react/chess-study/ChessStudyHost';
-import { ChessStudyPluginHost } from './components/obsidian/ChessStudyPluginHost';
-import { ChessStudyLoader } from './components/react/chess-study/ChessStudyLoader';
 
 const CHESSSTUDY_ID_YAML_NAME = 'chessStudyId';
 const REPERTOIRE_ID_YAML_NAME = 'repertoireId';
@@ -64,7 +64,7 @@ export default class ChessStudyPlugin extends Plugin {
 
 	constructor(app: App, manifest: PluginManifest) {
 		super(app, manifest);
-		this.#host = new ChessStudyPluginHost(app);
+		this.#host = new ChessStudyPluginHost();
 		// Initializing the settings keeps the compiler happy.
 		// The settings will be loaded asynchronously in the onload() method.
 		this.settings = {
@@ -126,13 +126,13 @@ export default class ChessStudyPlugin extends Plugin {
 				}
 
 				try {
-					const chessStudy: NeoStudy =
+					const { model: chessStudy, comments: chessStudyComments } =
 						await this.#studyLoader.loadNeoStudy(chessStudyId);
 
 					// If there is a repertoire specified, load that as well.
 					if (typeof repertoireId === 'string' && repertoireId.trim().length > 0) {
 						try {
-							const repertoire: NeoStudy =
+							const { model: repertoire, comments: repertoireComments } =
 								await this.#studyLoader.loadNeoStudy(repertoireId);
 
 							ensure_target_moves(chessStudy, repertoire);
@@ -144,7 +144,9 @@ export default class ChessStudyPlugin extends Plugin {
 									this.app,
 									this.settings,
 									chessStudy,
+									chessStudyComments,
 									repertoire,
+									repertoireComments,
 									this.#studyLoader,
 								),
 							);
@@ -162,7 +164,9 @@ export default class ChessStudyPlugin extends Plugin {
 								this.app,
 								this.settings,
 								chessStudy,
+								chessStudyComments,
 								null,
+								new NeoComments(),
 								this.#studyLoader,
 							),
 						);

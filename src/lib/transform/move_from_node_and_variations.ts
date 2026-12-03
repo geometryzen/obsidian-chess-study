@@ -1,4 +1,5 @@
 import { JgnMove, JgnVariation } from '../jgn/JgnMove';
+import { NeoComments } from '../neo/NeoComments';
 import { NeoMove } from '../neo/NeoMove';
 
 export function move_from_node_and_variations(
@@ -6,7 +7,6 @@ export function move_from_node_and_variations(
 		NeoMove,
 		| 'after'
 		| 'color'
-		| 'comment'
 		| 'from'
 		| 'moveId'
 		| 'nags'
@@ -18,11 +18,12 @@ export function move_from_node_and_variations(
 		| 'evaluation'
 	>,
 	variations: JgnVariation[],
+	comments: NeoComments,
 ): JgnMove {
 	const move: JgnMove = {
 		after: node.after,
 		color: node.color,
-		comment: node.comment,
+		comment: comments.getByMoveId(node.moveId),
 		from: node.from,
 		moveId: node.moveId,
 		nags: node.nags,

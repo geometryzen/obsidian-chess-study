@@ -1,4 +1,5 @@
 import { ChessStudyKind } from '../../lib/config/ChessStudyKind.js';
+import { NeoMove } from '../../lib/neo/NeoMove.js';
 
 export interface ControlProps {
 	disableCopy: boolean;
@@ -6,7 +7,7 @@ export interface ControlProps {
 	disableSave: boolean;
 	readOnly: boolean;
 	chessStudyKind: ChessStudyKind;
-	currentMoveId: string | null;
+	currentMove: NeoMove | null;
 	onBeginButtonClick: () => void;
 	onBackButtonClick: () => void;
 	onForwardButtonClick: () => void;

@@ -1,11 +1,12 @@
 import { nanoid } from 'nanoid';
 import { DataAdapter, normalizePath } from 'obsidian';
+import { ChessStudyLoader } from '../../components/react/chess-study/ChessStudyLoader';
 import { ROOT_FEN } from '../chess-logic/ROOT_FEN';
+import { JgnStudy } from '../jgn/JgnStudy';
+import { NeoComments } from '../neo/NeoComments';
+import { NeoStudy } from '../neo/NeoStudy';
 import { jgn_from_neo } from '../transform/jgn_from_neo';
 import { neo_from_jgn } from '../transform/neo_from_jgn';
-import { NeoStudy } from '../neo/NeoStudy';
-import { JgnStudy } from '../jgn/JgnStudy';
-import { ChessStudyLoader } from '../../components/react/chess-study/ChessStudyLoader';
 
 interface UnwantedMoveProperties {
 	before: string | undefined;
@@ -30,8 +31,12 @@ export class ObsidianChessStudyLoader implements ChessStudyLoader {
 		this.#studiesPath = studiesPath;
 	}
 
-	async saveNeoStudy(model: NeoStudy, id?: string): Promise<string> {
-		const jgn = jgn_from_neo(model);
+	async saveNeoStudy(
+		model: NeoStudy,
+		comments: NeoComments,
+		id?: string,
+	): Promise<string> {
+		const jgn = jgn_from_neo(model, comments);
 		return this.saveJgnStudy(jgn, id);
 	}
 
@@ -51,7 +56,9 @@ export class ObsidianChessStudyLoader implements ChessStudyLoader {
 		return studyId;
 	}
 
-	async loadNeoStudy(id: string): Promise<NeoStudy> {
+	async loadNeoStudy(
+		id: string,
+	): Promise<{ model: NeoStudy; comments: NeoComments }> {
 		const jgnStudy = await this.loadJgnStudy(id);
 		return neo_from_jgn(jgnStudy);
 	}

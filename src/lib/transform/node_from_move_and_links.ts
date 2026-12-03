@@ -1,13 +1,20 @@
 import { JgnMove } from '../jgn/JgnMove';
 import { NeoMove } from '../neo/NeoMove';
 
+/**
+ *
+ * @param move
+ * @param left
+ * @param right
+ * @param comments Receives the comment associated with the move.
+ * @returns
+ */
 export function node_from_move_and_links(
 	move: Pick<
 		JgnMove,
 		| 'after'
 		| 'clock'
 		| 'color'
-		| 'comment'
 		| 'evaluation'
 		| 'from'
 		| 'moveId'
@@ -24,7 +31,6 @@ export function node_from_move_and_links(
 		move.after,
 		move.clock,
 		move.color,
-		move.comment,
 		move.evaluation,
 		move.from,
 		move.moveId,
