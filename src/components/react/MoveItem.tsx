@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { NumericAnnotationGlyph } from '../../lib/NumericAnnotationGlyphs';
 import { move_text } from './move_text';
 
 export interface MoveItemProps {
@@ -8,7 +7,7 @@ export interface MoveItemProps {
 	mainline: boolean;
 	depth: number;
 	san: string;
-	nags: NumericAnnotationGlyph[];
+	nags: number[];
 	onMoveItemClick: () => void;
 }
 
@@ -80,7 +79,7 @@ export const VariantMoveItem = ({
 }: {
 	isCurrentMove: boolean;
 	san: string;
-	nags: NumericAnnotationGlyph[];
+	nags: number[];
 	onMoveItemClick: () => void;
 	moveIndicator?: string | null;
 }) => {

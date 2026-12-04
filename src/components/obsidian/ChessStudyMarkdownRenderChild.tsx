@@ -8,6 +8,7 @@ import { ChessStudyAppConfig } from '../react/chess-study/ChessStudyHost';
 import { ChessStudyPluginHost } from './ChessStudyPluginHost';
 import { ChessStudyLoader } from '../react/chess-study/ChessStudyLoader';
 import { NeoComments } from '../../lib/neo/NeoComments';
+import { NeoShapes } from '../../lib/neo/NeoShapes';
 
 /**
  * This is not the Obsidian Plugin.
@@ -21,11 +22,14 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 	settings: ChessStudyPluginSettings;
 	readonly #chessStudy: NeoStudy;
 	readonly #chessStudyComments: NeoComments;
+	readonly #chessStudyShapes: NeoShapes;
 	/**
 	 * The optional repertoire that provides meta information for the chess study.
 	 */
 	readonly #repertoire: NeoStudy | null;
 	readonly #repertoireComments: NeoComments;
+	readonly #repertoireShapes: NeoShapes;
+
 	readonly #studyLoader: ChessStudyLoader;
 
 	/**
@@ -37,8 +41,10 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 	 * @param settings
 	 * @param chessStudy
 	 * @param chessStudyComments
+	 * @param chessStudyShapes
 	 * @param repertoire
 	 * @param repertoireComments
+	 * @param repertoireShapes
 	 * @param studyLoader
 	 */
 	constructor(
@@ -48,8 +54,10 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 		settings: ChessStudyPluginSettings,
 		chessStudy: NeoStudy,
 		chessStudyComments: NeoComments,
+		chessStudyShapes: NeoShapes,
 		repertoire: NeoStudy | null,
 		repertoireComments: NeoComments,
+		repertoireShapes: NeoShapes,
 		studyLoader: ChessStudyLoader,
 	) {
 		super(containerEL);
@@ -59,8 +67,10 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 		this.settings = settings;
 		this.#chessStudy = chessStudy;
 		this.#chessStudyComments = chessStudyComments;
+		this.#chessStudyShapes = chessStudyShapes;
 		this.#repertoire = repertoire;
 		this.#repertoireComments = repertoireComments;
+		this.#repertoireShapes = repertoireShapes;
 		this.#studyLoader = studyLoader;
 	}
 
@@ -87,8 +97,10 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 				config={config}
 				chessStudy={this.#chessStudy}
 				chessStudyComments={this.#chessStudyComments}
+				chessStudyShapes={this.#chessStudyShapes}
 				repertoire={this.#repertoire}
 				repertoireComments={this.#repertoireComments}
+				repertoireShapes={this.#repertoireShapes}
 				studyLoader={this.#studyLoader}
 			/>,
 			/*

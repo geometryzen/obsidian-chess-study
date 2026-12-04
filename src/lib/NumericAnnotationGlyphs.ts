@@ -4,27 +4,27 @@ export const NAG_null = 0;
 /**
  * Good move: !
  */
-export const NAG_good_move = 1;
+export const NAG_xclam = 1;
 /**
  * Poor move: ? (Mistake)
  */
-export const NAG_poor_move = 2;
+export const NAG_qmark = 2;
 /**
  * Excellent move: !! (Brilliant)
  */
-export const NAG_excellent_move = 3;
+export const NAG_xclam_xclam = 3;
 /**
  * Blunder: ??
  */
-export const NAG_very_poor_move = 4;
+export const NAG_qmark_qmark = 4;
 /**
  * Interesting move: !?
  */
-export const NAG_speculative_move = 5;
+export const NAG_xclam_qmark = 5;
 /**
  * Dubious move: ?! (Inaccuracy)
  */
-export const NAG_questionable_move = 6;
+export const NAG_qmark_xclam = 6;
 
 export const NAG_drawish_position = 10;
 export const NAG_equal_chances_quiet_position = 11;
@@ -39,16 +39,16 @@ export const NAG_black_has_a_decisive_advantage = 19;
 export const NAG_white_has_a_crushing_advantage = 20;
 export const NAG_black_has_a_crushing_advantage = 21;
 
-const move_quality_nags: NumericAnnotationGlyph[] = [
-	NAG_excellent_move,
-	NAG_good_move,
-	NAG_speculative_move,
-	NAG_questionable_move,
-	NAG_poor_move,
-	NAG_very_poor_move,
+const move_annotation_nags: number[] = [
+	NAG_xclam_xclam,
+	NAG_xclam,
+	NAG_xclam_qmark,
+	NAG_qmark_xclam,
+	NAG_qmark,
+	NAG_qmark_qmark,
 ];
 /*
-const position_evaluation_nags: NumericAnnotationGlyph[] = [
+const position_evaluation_nags: number[] = [
 	NAG_very_good_move,
 	NAG_good_move,
 	NAG_speculative_move,
@@ -57,27 +57,6 @@ const position_evaluation_nags: NumericAnnotationGlyph[] = [
 	NAG_very_poor_move,
 ];
 */
-
-export type NumericAnnotationGlyph =
-	| typeof NAG_null
-	| typeof NAG_good_move
-	| typeof NAG_poor_move
-	| typeof NAG_excellent_move
-	| typeof NAG_very_poor_move
-	| typeof NAG_speculative_move
-	| typeof NAG_questionable_move
-	| typeof NAG_drawish_position
-	| typeof NAG_equal_chances_quiet_position
-	| typeof NAG_equal_chances_active_position
-	| typeof NAG_unclear_position
-	| typeof NAG_white_has_a_slight_advantage
-	| typeof NAG_black_has_a_slight_advantage
-	| typeof NAG_white_has_a_moderate_advantage
-	| typeof NAG_black_has_a_moderate_advantage
-	| typeof NAG_white_has_a_decisive_advantage
-	| typeof NAG_black_has_a_decisive_advantage
-	| typeof NAG_white_has_a_crushing_advantage
-	| typeof NAG_black_has_a_crushing_advantage;
 
 export function nags_to_dollars(nags: number[]): string {
 	if (Array.isArray(nags)) {
@@ -94,19 +73,19 @@ export function nags_to_dollars(nags: number[]): string {
 /**
  * These decodes are only used in the user interface, so it does not matter if tey are not normative.
  */
-export function nag_to_human(nag: NumericAnnotationGlyph): string {
+export function nag_to_human(nag: number): string {
 	switch (nag) {
-		case NAG_good_move:
+		case NAG_xclam:
 			return '!';
-		case NAG_poor_move:
+		case NAG_qmark:
 			return '?';
-		case NAG_excellent_move:
+		case NAG_xclam_xclam:
 			return '!!';
-		case NAG_very_poor_move:
+		case NAG_qmark_qmark:
 			return '??';
-		case NAG_speculative_move:
+		case NAG_xclam_qmark:
 			return '!?';
-		case NAG_questionable_move:
+		case NAG_qmark_xclam:
 			return '?!';
 		case NAG_drawish_position:
 			return '=';
@@ -138,7 +117,7 @@ export function nag_to_human(nag: NumericAnnotationGlyph): string {
 	}
 }
 
-export function nags_to_human(nags: NumericAnnotationGlyph[]): string {
+export function nags_to_human(nags: number[]): string {
 	if (Array.isArray(nags)) {
 		return nags.map(nag_to_human).join(' ');
 	} else {
@@ -146,10 +125,7 @@ export function nags_to_human(nags: NumericAnnotationGlyph[]): string {
 	}
 }
 
-export function remove_nag(
-	nags: NumericAnnotationGlyph[],
-	target: NumericAnnotationGlyph,
-): NumericAnnotationGlyph[] {
+export function remove_nag(nags: number[], target: number): number[] {
 	if (contains_nag(nags, target)) {
 		return nags.filter((nag) => {
 			return nag !== target;
@@ -159,30 +135,24 @@ export function remove_nag(
 	}
 }
 
-export function remove_move_annotations(nags: NumericAnnotationGlyph[]) {
+export function remove_move_annotations(nags: number[]) {
 	return remove_nags(nags, [
-		NAG_good_move,
-		NAG_poor_move,
-		NAG_excellent_move,
-		NAG_very_poor_move,
-		NAG_speculative_move,
-		NAG_questionable_move,
+		NAG_xclam,
+		NAG_qmark,
+		NAG_xclam_xclam,
+		NAG_qmark_qmark,
+		NAG_xclam_qmark,
+		NAG_qmark_xclam,
 	]);
 }
 
-export function remove_nags(
-	nags: NumericAnnotationGlyph[],
-	excludes: NumericAnnotationGlyph[],
-): NumericAnnotationGlyph[] {
+export function remove_nags(nags: number[], excludes: number[]): number[] {
 	return nags.filter((nag) => {
 		return !contains_nag(excludes, nag);
 	});
 }
 
-export function ensure_nag(
-	nags: NumericAnnotationGlyph[],
-	target: NumericAnnotationGlyph,
-): NumericAnnotationGlyph[] {
+export function ensure_nag(nags: number[], target: number): number[] {
 	if (contains_nag(nags, target)) {
 		return nags;
 	} else {
@@ -193,10 +163,7 @@ export function ensure_nag(
 	}
 }
 
-export function contains_nag(
-	nags: NumericAnnotationGlyph[],
-	target: NumericAnnotationGlyph,
-): boolean {
+export function contains_nag(nags: number[], target: number): boolean {
 	if (Array.isArray(nags)) {
 		return nags.indexOf(target) !== -1;
 	} else {
@@ -204,49 +171,43 @@ export function contains_nag(
 	}
 }
 
-export function increase_move_evaluation(
-	nags: NumericAnnotationGlyph[],
-): NumericAnnotationGlyph[] {
-	if (contains_nag(nags, NAG_excellent_move)) {
+export function increase_move_evaluation(nags: number[]): number[] {
+	if (contains_nag(nags, NAG_xclam_xclam)) {
 		return nags;
-	} else if (contains_nag(nags, NAG_good_move)) {
-		return ensure_nag(remove_nag(nags, NAG_good_move), NAG_excellent_move);
-	} else if (contains_nag(nags, NAG_speculative_move)) {
-		return ensure_nag(remove_nag(nags, NAG_speculative_move), NAG_good_move);
-	} else if (contains_nag(nags, NAG_questionable_move)) {
-		return remove_nag(nags, NAG_questionable_move);
-	} else if (contains_nag(nags, NAG_poor_move)) {
-		return ensure_nag(remove_nag(nags, NAG_poor_move), NAG_questionable_move);
-	} else if (contains_nag(nags, NAG_very_poor_move)) {
-		return ensure_nag(remove_nag(nags, NAG_very_poor_move), NAG_poor_move);
+	} else if (contains_nag(nags, NAG_xclam)) {
+		return ensure_nag(remove_nag(nags, NAG_xclam), NAG_xclam_xclam);
+	} else if (contains_nag(nags, NAG_xclam_qmark)) {
+		return ensure_nag(remove_nag(nags, NAG_xclam_qmark), NAG_xclam);
+	} else if (contains_nag(nags, NAG_qmark_xclam)) {
+		return remove_nag(nags, NAG_qmark_xclam);
+	} else if (contains_nag(nags, NAG_qmark)) {
+		return ensure_nag(remove_nag(nags, NAG_qmark), NAG_qmark_xclam);
+	} else if (contains_nag(nags, NAG_qmark_qmark)) {
+		return ensure_nag(remove_nag(nags, NAG_qmark_qmark), NAG_qmark);
 	} else {
-		return ensure_nag(nags, NAG_speculative_move);
+		return ensure_nag(nags, NAG_xclam_qmark);
 	}
 }
 
-export function decrease_move_evaluation(
-	nags: NumericAnnotationGlyph[],
-): NumericAnnotationGlyph[] {
-	if (contains_nag(nags, NAG_very_poor_move)) {
+export function decrease_move_evaluation(nags: number[]): number[] {
+	if (contains_nag(nags, NAG_qmark_qmark)) {
 		return nags;
-	} else if (contains_nag(nags, NAG_poor_move)) {
-		return ensure_nag(remove_nag(nags, NAG_poor_move), NAG_very_poor_move);
-	} else if (contains_nag(nags, NAG_questionable_move)) {
-		return ensure_nag(remove_nag(nags, NAG_questionable_move), NAG_poor_move);
-	} else if (contains_nag(nags, NAG_speculative_move)) {
-		return remove_nag(nags, NAG_speculative_move);
-	} else if (contains_nag(nags, NAG_good_move)) {
-		return ensure_nag(remove_nag(nags, NAG_good_move), NAG_speculative_move);
-	} else if (contains_nag(nags, NAG_excellent_move)) {
-		return ensure_nag(remove_nag(nags, NAG_excellent_move), NAG_good_move);
+	} else if (contains_nag(nags, NAG_qmark)) {
+		return ensure_nag(remove_nag(nags, NAG_qmark), NAG_qmark_qmark);
+	} else if (contains_nag(nags, NAG_qmark_xclam)) {
+		return ensure_nag(remove_nag(nags, NAG_qmark_xclam), NAG_qmark);
+	} else if (contains_nag(nags, NAG_xclam_qmark)) {
+		return remove_nag(nags, NAG_xclam_qmark);
+	} else if (contains_nag(nags, NAG_xclam)) {
+		return ensure_nag(remove_nag(nags, NAG_xclam), NAG_xclam_qmark);
+	} else if (contains_nag(nags, NAG_xclam_xclam)) {
+		return ensure_nag(remove_nag(nags, NAG_xclam_xclam), NAG_xclam);
 	} else {
-		return ensure_nag(nags, NAG_questionable_move);
+		return ensure_nag(nags, NAG_qmark_xclam);
 	}
 }
 
-export function increase_position_evaluation(
-	nags: NumericAnnotationGlyph[],
-): NumericAnnotationGlyph[] {
+export function increase_position_evaluation(nags: number[]): number[] {
 	if (contains_nag(nags, NAG_white_has_a_decisive_advantage)) {
 		// We make the position evaluation cyclic by removing the annotation.
 		// This allows us to reach a state where there is no position evaluation.
@@ -306,9 +267,7 @@ export function increase_position_evaluation(
 	}
 }
 
-export function decrease_position_evaluation(
-	nags: NumericAnnotationGlyph[],
-): NumericAnnotationGlyph[] {
+export function decrease_position_evaluation(nags: number[]): number[] {
 	if (contains_nag(nags, NAG_black_has_a_decisive_advantage)) {
 		// We make the position evaluation cyclic by removing the annotation.
 		// This allows us to reach a state where there is no position evaluation.
@@ -368,64 +327,50 @@ export function decrease_position_evaluation(
 	}
 }
 
-export function annotate_move_correct(
-	nags: NumericAnnotationGlyph[],
-): NumericAnnotationGlyph[] {
-	return remove_nags(nags, move_quality_nags);
+export function annotate_move_correct(nags: number[]): number[] {
+	return remove_nags(nags, move_annotation_nags);
 }
 
-export function annotate_move_qmarkbang(
-	nags: NumericAnnotationGlyph[],
-): NumericAnnotationGlyph[] {
+export function annotate_move_qmark_xclam(nags: number[]): number[] {
 	const clean = remove_nags(
 		nags,
-		remove_nag(move_quality_nags, NAG_questionable_move),
+		remove_nag(move_annotation_nags, NAG_qmark_xclam),
 	);
-	return ensure_nag(clean, NAG_questionable_move);
+	return ensure_nag(clean, NAG_qmark_xclam);
 }
 
-export function annotate_move_qmark(
-	nags: NumericAnnotationGlyph[],
-): NumericAnnotationGlyph[] {
-	const clean = remove_nags(nags, remove_nag(move_quality_nags, NAG_poor_move));
-	return ensure_nag(clean, NAG_poor_move);
+export function annotate_move_qmark(nags: number[]): number[] {
+	const clean = remove_nags(nags, remove_nag(move_annotation_nags, NAG_qmark));
+	return ensure_nag(clean, NAG_qmark);
 }
 
-export function annotate_move_qmarkqmark(
-	nags: NumericAnnotationGlyph[],
-): NumericAnnotationGlyph[] {
+export function annotate_move_qmark_qmark(nags: number[]): number[] {
 	const clean = remove_nags(
 		nags,
-		remove_nag(move_quality_nags, NAG_very_poor_move),
+		remove_nag(move_annotation_nags, NAG_qmark_qmark),
 	);
-	return ensure_nag(clean, NAG_very_poor_move);
+	return ensure_nag(clean, NAG_qmark_qmark);
 }
 
-export function annotate_move_bangbang(
-	nags: NumericAnnotationGlyph[],
-): NumericAnnotationGlyph[] {
+export function annotate_move_xclam_xclam(nags: number[]): number[] {
 	const clean = remove_nags(
 		nags,
-		remove_nag(move_quality_nags, NAG_excellent_move),
+		remove_nag(move_annotation_nags, NAG_xclam_xclam),
 	);
-	return ensure_nag(clean, NAG_excellent_move);
+	return ensure_nag(clean, NAG_xclam_xclam);
 }
 
-export function annotate_move_bang(
-	nags: NumericAnnotationGlyph[],
-): NumericAnnotationGlyph[] {
-	const clean = remove_nags(nags, remove_nag(move_quality_nags, NAG_good_move));
-	return ensure_nag(clean, NAG_good_move);
+export function annotate_move_xclam(nags: number[]): number[] {
+	const clean = remove_nags(nags, remove_nag(move_annotation_nags, NAG_xclam));
+	return ensure_nag(clean, NAG_xclam);
 }
 
-export function annotate_move_bangqmark(
-	nags: NumericAnnotationGlyph[],
-): NumericAnnotationGlyph[] {
+export function annotate_move_xclam_qmark(nags: number[]): number[] {
 	const clean = remove_nags(
 		nags,
-		remove_nag(move_quality_nags, NAG_speculative_move),
+		remove_nag(move_annotation_nags, NAG_xclam_qmark),
 	);
-	return ensure_nag(clean, NAG_speculative_move);
+	return ensure_nag(clean, NAG_xclam_qmark);
 }
 
 function assert_shallow_arrays_equal<T>(actual: T[], expect: T[]) {
@@ -443,8 +388,8 @@ function assert_shallow_arrays_equal<T>(actual: T[], expect: T[]) {
 	assert_shallow_arrays_equal(actual, expect);
 }
 {
-	const nags: NumericAnnotationGlyph[] = [NAG_null];
-	const target: NumericAnnotationGlyph = NAG_null;
+	const nags: number[] = [NAG_null];
+	const target: number = NAG_null;
 	console.assert(
 		contains_nag(nags, target),
 		'nags is',
@@ -454,8 +399,8 @@ function assert_shallow_arrays_equal<T>(actual: T[], expect: T[]) {
 	);
 }
 {
-	const nags: NumericAnnotationGlyph[] = [];
-	const needle: NumericAnnotationGlyph = NAG_null;
+	const nags: number[] = [];
+	const needle: number = NAG_null;
 	console.assert(
 		false === contains_nag(nags, needle),
 		'nags is',
@@ -465,18 +410,18 @@ function assert_shallow_arrays_equal<T>(actual: T[], expect: T[]) {
 	);
 }
 {
-	const actual = remove_nag([NAG_null, NAG_good_move], NAG_null);
-	const expect = [NAG_good_move];
+	const actual = remove_nag([NAG_null, NAG_xclam], NAG_null);
+	const expect = [NAG_xclam];
 	assert_shallow_arrays_equal(actual, expect);
 }
 {
-	const actual = remove_nag([NAG_null, NAG_good_move], NAG_good_move);
+	const actual = remove_nag([NAG_null, NAG_xclam], NAG_xclam);
 	const expect = [NAG_null];
 	assert_shallow_arrays_equal(actual, expect);
 }
 {
-	const actual = remove_nag([NAG_null, NAG_good_move], NAG_questionable_move);
-	const expect = [NAG_null, NAG_good_move];
+	const actual = remove_nag([NAG_null, NAG_xclam], NAG_qmark_xclam);
+	const expect = [NAG_null, NAG_xclam];
 	assert_shallow_arrays_equal(actual, expect);
 }
 {
@@ -490,17 +435,17 @@ function assert_shallow_arrays_equal<T>(actual: T[], expect: T[]) {
 	assert_shallow_arrays_equal(actual, expect);
 }
 {
-	const actual = ensure_nag([NAG_null], NAG_good_move);
-	const expect = [NAG_null, NAG_good_move];
+	const actual = ensure_nag([NAG_null], NAG_xclam);
+	const expect = [NAG_null, NAG_xclam];
 	assert_shallow_arrays_equal(actual, expect);
 }
 {
-	const actual = ensure_nag([NAG_good_move], NAG_null);
-	const expect = [NAG_null, NAG_good_move];
+	const actual = ensure_nag([NAG_xclam], NAG_null);
+	const expect = [NAG_null, NAG_xclam];
 	assert_shallow_arrays_equal(actual, expect);
 }
 {
 	const actual = annotate_move_qmark([]);
-	const expect = [NAG_poor_move];
+	const expect = [NAG_qmark];
 	assert_shallow_arrays_equal(actual, expect);
 }

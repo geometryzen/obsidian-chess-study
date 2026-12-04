@@ -63,7 +63,6 @@ export const CommentSection = React.memo(
 		});
 
 		useEffect(() => {
-			console.log('useEffect firing...');
 			if (!editor) return;
 			const { from, to } = editor.state.selection;
 			if (currentComment) {

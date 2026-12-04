@@ -10,6 +10,7 @@ import { NeoStudy } from './NeoStudy';
 /**
  * Ensures that all of the moves in the source study are included in the target study.
  * This function is used to support "Flash-Card Driven Development" of a repertoire.
+ * TODO: May need to consider handling of comments.
  */
 export function ensure_target_moves(
 	sourceStudy: NeoStudy,

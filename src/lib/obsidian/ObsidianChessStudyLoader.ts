@@ -7,6 +7,7 @@ import { NeoComments } from '../neo/NeoComments';
 import { NeoStudy } from '../neo/NeoStudy';
 import { jgn_from_neo } from '../transform/jgn_from_neo';
 import { neo_from_jgn } from '../transform/neo_from_jgn';
+import { NeoShapes } from '../neo/NeoShapes';
 
 interface UnwantedMoveProperties {
 	before: string | undefined;
@@ -34,31 +35,28 @@ export class ObsidianChessStudyLoader implements ChessStudyLoader {
 	async saveNeoStudy(
 		model: NeoStudy,
 		comments: NeoComments,
+		shapes: NeoShapes,
 		id?: string,
 	): Promise<string> {
-		const jgn = jgn_from_neo(model, comments);
+		const jgn = jgn_from_neo(model, comments, shapes);
 		return this.saveJgnStudy(jgn, id);
 	}
 
 	async saveJgnStudy(jgn: JgnStudy, id?: string): Promise<string> {
 		const studyId = id || nanoid();
 
-		console.log(
-			`Writing file to ${normalizePath(`${this.#studiesPath}/${studyId}.json`)}`,
-		);
+		const normalizedPath = normalizePath(`${this.#studiesPath}/${studyId}.json`);
 
-		await this.#adapter.write(
-			normalizePath(`${this.#studiesPath}/${studyId}.json`),
-			JSON.stringify(jgn, null, 2),
-			{},
-		);
+		console.log(`Writing study to ${normalizedPath}`);
+
+		await this.#adapter.write(normalizedPath, JSON.stringify(jgn, null, 2), {});
 
 		return studyId;
 	}
 
 	async loadNeoStudy(
 		id: string,
-	): Promise<{ model: NeoStudy; comments: NeoComments }> {
+	): Promise<{ model: NeoStudy; comments: NeoComments; shapes: NeoShapes }> {
 		const jgnStudy = await this.loadJgnStudy(id);
 		return neo_from_jgn(jgnStudy);
 	}

@@ -5,14 +5,9 @@ export function comment_from_chess_study(
 	state: Readonly<GameState>,
 ): JSONContent | null {
 	if (state.currentMove) {
-		if (state.chessStudyComments) {
-			if (state.chessStudyComments.hasByMoveId(state.currentMove.moveId)) {
-				return state.chessStudyComments.getByMoveId(state.currentMove.moveId);
-			} else {
-				return null;
-			}
+		if (state.chessStudyComments.hasByMoveId(state.currentMove.moveId)) {
+			return state.chessStudyComments.getByMoveId(state.currentMove.moveId);
 		} else {
-			console.log('state.currentMove is defined but no chessStudyComments');
 			return null;
 		}
 	} else {

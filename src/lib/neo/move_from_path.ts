@@ -1,10 +1,13 @@
 import { get_next_moves } from './get_next_moves';
 import { NeoMove } from './NeoMove';
 
-export function moves_from_path(
-	root: NeoMove | null | undefined,
-	sans: string[],
-): NeoMove[] {
+/**
+ *
+ * @param root
+ * @param sans
+ * @returns
+ */
+export function moves_from_path(root: NeoMove, sans: string[]): NeoMove[] {
 	const moves: NeoMove[] = [];
 	if (root) {
 		let candidates: NeoMove[] = [root];

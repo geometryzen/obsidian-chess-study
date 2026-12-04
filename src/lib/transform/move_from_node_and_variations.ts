@@ -1,6 +1,7 @@
 import { JgnMove, JgnVariation } from '../jgn/JgnMove';
 import { NeoComments } from '../neo/NeoComments';
 import { NeoMove } from '../neo/NeoMove';
+import { NeoShapes } from '../neo/NeoShapes';
 
 export function move_from_node_and_variations(
 	node: Pick<
@@ -12,13 +13,13 @@ export function move_from_node_and_variations(
 		| 'nags'
 		| 'promotion'
 		| 'san'
-		| 'shapes'
 		| 'to'
 		| 'clock'
 		| 'evaluation'
 	>,
 	variations: JgnVariation[],
 	comments: NeoComments,
+	shapes: NeoShapes,
 ): JgnMove {
 	const move: JgnMove = {
 		after: node.after,
@@ -29,7 +30,7 @@ export function move_from_node_and_variations(
 		nags: node.nags,
 		promotion: node.promotion,
 		san: node.san,
-		shapes: node.shapes,
+		shapes: shapes.getByMoveId(node.moveId),
 		to: node.to,
 		variants: variations,
 		clock: node.clock,

@@ -4,10 +4,13 @@ import { NeoMove } from '../lib/neo/NeoMove';
 import { dfsGeneratorRL } from '../lib/neo/dfsGeneratorRL';
 import { get_variation_depth } from '../lib/neo/get_variation_depth';
 import { NeoComments } from '../lib/neo/NeoComments';
+import { NeoShapes } from '../lib/neo/NeoShapes';
 
 describe('get_variation_depth', () => {
 	test('variations', () => {
 		const comments = new NeoComments();
+		const shapes = new NeoShapes();
+
 		const e4_node = new NeoMove(
 			'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
 			'',
@@ -18,12 +21,12 @@ describe('get_variation_depth', () => {
 			[],
 			'q',
 			'e4',
-			[],
 			'e4',
 			null,
 			null,
 		);
 		comments.setByMoveId(e4_node.moveId, null, false);
+		shapes.setByMoveId(e4_node.moveId, []);
 
 		const d4_node = new NeoMove(
 			'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
@@ -35,12 +38,12 @@ describe('get_variation_depth', () => {
 			[],
 			'q',
 			'd4',
-			[],
 			'd4',
 			null,
 			null,
 		);
 		comments.setByMoveId(d4_node.moveId, null, false);
+		shapes.setByMoveId(d4_node.moveId, []);
 
 		const Nf6_node = new NeoMove(
 			'rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 2',
@@ -52,12 +55,12 @@ describe('get_variation_depth', () => {
 			[],
 			'q',
 			'Nf6',
-			[],
 			'f6',
 			null,
 			null,
 		);
 		comments.setByMoveId(Nf6_node.moveId, null, false);
+		shapes.setByMoveId(Nf6_node.moveId, []);
 
 		const Nf3_node = new NeoMove(
 			'rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1',
@@ -69,12 +72,12 @@ describe('get_variation_depth', () => {
 			[],
 			'q',
 			'Nf3',
-			[],
 			'f3',
 			null,
 			null,
 		);
 		comments.setByMoveId(Nf3_node.moveId, null, false);
+		shapes.setByMoveId(Nf3_node.moveId, []);
 
 		const e5_node = new NeoMove(
 			'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
@@ -86,12 +89,12 @@ describe('get_variation_depth', () => {
 			[],
 			'q',
 			'e5',
-			[],
 			'e5',
 			null,
 			null,
 		);
 		comments.setByMoveId(e5_node.moveId, null, false);
+		shapes.setByMoveId(e5_node.moveId, []);
 
 		const d5_node = new NeoMove(
 			'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
@@ -103,12 +106,12 @@ describe('get_variation_depth', () => {
 			[],
 			'q',
 			'd5',
-			[],
 			'd5',
 			null,
 			null,
 		);
 		comments.setByMoveId(d5_node.moveId, null);
+		shapes.setByMoveId(d5_node.moveId, []);
 
 		const b6_node = new NeoMove(
 			'rnbqkbnr/p1pppppp/1p6/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2',
@@ -120,12 +123,12 @@ describe('get_variation_depth', () => {
 			[],
 			'q',
 			'b6',
-			[],
 			'b6',
 			null,
 			null,
 		);
 		comments.setByMoveId(b6_node.moveId, null);
+		shapes.setByMoveId(b6_node.moveId, []);
 
 		const root = e4_node;
 		root.right = d4_node;

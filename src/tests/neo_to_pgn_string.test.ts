@@ -2,12 +2,12 @@ import { describe, expect, test } from '@jest/globals';
 import { JgnStudy } from '../lib/jgn/JgnStudy';
 import { jgn_to_pgn_string } from '../lib/jgn/jgn_to_pgn_string';
 import { nanoid } from 'nanoid';
-import { NumericAnnotationGlyph } from '../lib/NumericAnnotationGlyphs';
 import { DrawShape } from 'chessground/draw';
 import { NeoMove } from '../lib/neo/NeoMove';
 import { NeoStudy } from '../lib/neo/NeoStudy';
 import { jgn_from_neo } from '../lib/transform/jgn_from_neo';
 import { NeoComments } from '../lib/neo/NeoComments';
+import { NeoShapes } from '../lib/neo/NeoShapes';
 
 function simple(moves: string): string {
 	return `[Event "?"]\n[Site "?"]\n[Date "????.??.??"]\n[Round "?"]\n[White "?"]\n[Black "?"]\n[Result "*"]\n\n${moves}`;
@@ -44,18 +44,17 @@ describe('neo_to_pgn_string', () => {
 		headers['Result'] = '*';
 
 		const comments = new NeoComments();
+		const shapes = new NeoShapes();
 
 		const after = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 		const clock: string | undefined = void 0;
 		const color = 'w';
-		const comment = null;
 		const evaluation: number | undefined = void 0;
 		const from = 'e2';
 		const id = nanoid();
-		const nags: NumericAnnotationGlyph[] = [];
+		const nags: number[] = [];
 		const promotion = 'q';
 		const san = 'e4';
-		const shapes: DrawShape[] = [];
 		const to = 'e4';
 		const left: NeoMove | null = null;
 		const right: NeoMove | null = null;
@@ -69,13 +68,12 @@ describe('neo_to_pgn_string', () => {
 			nags,
 			promotion,
 			san,
-			shapes,
 			to,
 			left,
 			right,
 		);
-		comments.setByMoveId(root.moveId, comment);
-
+		comments.setByMoveId(root.moveId, null);
+		shapes.setByMoveId(root.moveId, []);
 		const model = new NeoStudy(
 			null,
 			[],
@@ -83,7 +81,7 @@ describe('neo_to_pgn_string', () => {
 			root,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
-		const jgn: JgnStudy = jgn_from_neo(model, comments);
+		const jgn: JgnStudy = jgn_from_neo(model, comments, shapes);
 
 		const pgn = jgn_to_pgn_string(jgn);
 
@@ -102,6 +100,7 @@ describe('neo_to_pgn_string', () => {
 		headers['Result'] = '*';
 
 		const comments = new NeoComments();
+		const shapes = new NeoShapes();
 
 		const black_after =
 			'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
@@ -111,7 +110,7 @@ describe('neo_to_pgn_string', () => {
 		const black_evaluation: number | undefined = void 0;
 		const black_from = 'e7';
 		const black_id = nanoid();
-		const black_nags: NumericAnnotationGlyph[] = [];
+		const black_nags: number[] = [];
 		const black_promotion = 'q';
 		const black_san = 'e5';
 		const black_shapes: DrawShape[] = [];
@@ -128,12 +127,12 @@ describe('neo_to_pgn_string', () => {
 			black_nags,
 			black_promotion,
 			black_san,
-			black_shapes,
 			black_to,
 			black_left,
 			black_right,
 		);
 		comments.setByMoveId(black_node.moveId, black_comment);
+		shapes.setByMoveId(black_node.moveId, black_shapes);
 
 		const white_after =
 			'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
@@ -143,7 +142,7 @@ describe('neo_to_pgn_string', () => {
 		const white_evaluation: number | undefined = void 0;
 		const white_from = 'e2';
 		const white_id = nanoid();
-		const white_nags: NumericAnnotationGlyph[] = [];
+		const white_nags: number[] = [];
 		const white_promotion = 'q';
 		const white_san = 'e4';
 		const white_shapes: DrawShape[] = [];
@@ -160,12 +159,12 @@ describe('neo_to_pgn_string', () => {
 			white_nags,
 			white_promotion,
 			white_san,
-			white_shapes,
 			white_to,
 			white_left,
 			white_right,
 		);
 		comments.setByMoveId(white_node.moveId, white_comment);
+		shapes.setByMoveId(white_node.moveId, white_shapes);
 
 		const model = new NeoStudy(
 			null,
@@ -175,7 +174,7 @@ describe('neo_to_pgn_string', () => {
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
 
-		const jgn: JgnStudy = jgn_from_neo(model, comments);
+		const jgn: JgnStudy = jgn_from_neo(model, comments, shapes);
 
 		const pgn = jgn_to_pgn_string(jgn);
 
@@ -194,6 +193,7 @@ describe('neo_to_pgn_string', () => {
 		headers['Result'] = '*';
 
 		const comments = new NeoComments();
+		const shapes = new NeoShapes();
 
 		const d4_after =
 			'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
@@ -203,7 +203,7 @@ describe('neo_to_pgn_string', () => {
 		const d4_evaluation: number | undefined = void 0;
 		const d4_from = 'd2';
 		const d4_id = nanoid();
-		const d4_nags: NumericAnnotationGlyph[] = [];
+		const d4_nags: number[] = [];
 		const d4_promotion = 'q';
 		const d4_san = 'd4';
 		const d4_shapes: DrawShape[] = [];
@@ -218,12 +218,12 @@ describe('neo_to_pgn_string', () => {
 			d4_nags,
 			d4_promotion,
 			d4_san,
-			d4_shapes,
 			d4_to,
 			null,
 			null,
 		);
 		comments.setByMoveId(d4_id, d4_comment);
+		shapes.setByMoveId(d4_id, d4_shapes);
 
 		const e4_after = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 		const e4_clock: string | undefined = void 0;
@@ -232,7 +232,7 @@ describe('neo_to_pgn_string', () => {
 		const e4_evaluation: number | undefined = void 0;
 		const e4_from = 'e2';
 		const e4_id = nanoid();
-		const e4_nags: NumericAnnotationGlyph[] = [];
+		const e4_nags: number[] = [];
 		const e4_promotion = 'q';
 		const e4_san = 'e4';
 		const e4_shapes: DrawShape[] = [];
@@ -247,12 +247,12 @@ describe('neo_to_pgn_string', () => {
 			e4_nags,
 			e4_promotion,
 			e4_san,
-			e4_shapes,
 			e4_to,
 			null,
 			d4_node,
 		);
 		comments.setByMoveId(e4_id, e4_comment);
+		shapes.setByMoveId(e4_id, e4_shapes);
 
 		const model = new NeoStudy(
 			null,
@@ -261,7 +261,7 @@ describe('neo_to_pgn_string', () => {
 			e4_node,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
-		const jgn: JgnStudy = jgn_from_neo(model, comments);
+		const jgn: JgnStudy = jgn_from_neo(model, comments, shapes);
 
 		const pgn = jgn_to_pgn_string(jgn);
 

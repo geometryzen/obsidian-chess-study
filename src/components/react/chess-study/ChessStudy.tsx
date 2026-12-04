@@ -30,18 +30,8 @@ import { initial_move_from_neo_study } from '../../../lib/neo/initial_move_from_
 import { nags_annotation } from '../../../lib/neo/nags-helpers';
 import { NeoStudy } from '../../../lib/neo/NeoStudy.js';
 import {
-	annotate_move_bang,
-	annotate_move_bangbang,
-	annotate_move_bangqmark,
-	annotate_move_qmark,
-	annotate_move_qmarkbang,
-	annotate_move_qmarkqmark,
-	decrease_move_evaluation,
 	decrease_position_evaluation,
-	increase_move_evaluation,
 	increase_position_evaluation,
-	NumericAnnotationGlyph,
-	remove_move_annotations,
 } from '../../../lib/NumericAnnotationGlyphs';
 import { jgn_from_neo } from '../../../lib/transform/jgn_from_neo';
 import { update_board_view_from_position } from '../../../lib/ui-state/update_board_view_from_position';
@@ -62,6 +52,7 @@ import { has_no_moves } from '../has_no_moves';
 import { NeoMovesViewer } from '../NeoMovesViewer';
 import { ChessStudyAppConfig, ChessStudyHost } from './ChessStudyHost';
 import { ChessStudyLoader } from './ChessStudyLoader';
+import { NeoShapes } from '../../../lib/neo/NeoShapes';
 
 export type ChessStudyConfig = ChessgroundWrapperProps;
 
@@ -80,8 +71,10 @@ interface ChessStudyProps {
 	config: ChessStudyAppConfig;
 	chessStudy: NeoStudy;
 	chessStudyComments: NeoComments;
+	chessStudyShapes: NeoShapes;
 	repertoire: NeoStudy | null;
 	repertoireComments: NeoComments;
+	repertoireShapes: NeoShapes;
 	studyLoader: ChessStudyLoader;
 }
 /*
@@ -129,8 +122,10 @@ export const ChessStudy = ({
 	config,
 	chessStudy,
 	chessStudyComments,
+	chessStudyShapes,
 	repertoire,
 	repertoireComments,
+	repertoireShapes,
 	studyLoader,
 }: ChessStudyProps) => {
 	// Parse Obsidian / Code Block Settings
@@ -208,11 +203,13 @@ export const ChessStudy = ({
 		 */
 		chessStudy,
 		chessStudyComments,
+		chessStudyShapes,
 		/**
 		 *
 		 */
 		repertoire,
 		repertoireComments,
+		repertoireShapes,
 		/**
 		 * In most cases the comments are visible.
 		 * However, in the case of puzzle-like modes, the comments are the hints, and may be hidden.
@@ -307,7 +304,6 @@ export const ChessStudy = ({
 					break;
 				}
 				case 'SYNC_SHAPES': {
-					state.chessStudy = clone_study(state.chessStudy);
 					if (state.currentMove) {
 						const currentRepertoireMove = get_target_move(
 							state.currentMove,
@@ -316,19 +312,29 @@ export const ChessStudy = ({
 							null,
 						);
 						if (currentRepertoireMove) {
-							currentRepertoireMove.shapes = event.shapes;
-							state.currentMove.shapes = [];
+							state.repertoireShapes = state.repertoireShapes.setByMoveId(
+								currentRepertoireMove.moveId,
+								event.shapes,
+								true,
+							);
+							state.chessStudyShapes = state.chessStudyShapes.setByMoveId(
+								state.currentMove.moveId,
+								event.shapes,
+								true,
+							);
 						} else {
-							state.currentMove.shapes = event.shapes;
+							state.chessStudyShapes = state.chessStudyShapes.setByMoveId(
+								state.currentMove.moveId,
+								event.shapes,
+								true,
+							);
 						}
 					} else {
-						// We should be allowed to have shapes in the
 						state.chessStudy.shapes = event.shapes;
 					}
 					return state;
 				}
 				case 'SYNC_COMMENT': {
-					state.chessStudy = clone_study(state.chessStudy);
 					if (state.currentMove) {
 						const currentRepertoireMove = get_target_move(
 							state.currentMove,
@@ -408,56 +414,64 @@ export const ChessStudy = ({
 					return state;
 				}
 				case 'SET_MOVE_ANNOTATION': {
-					console.log(event.type, event.classification, event.moveId);
 					if (has_no_moves(state)) return state;
 					state.chessStudy = clone_study(state.chessStudy);
 					if (state.currentMove) {
-						const move = get_target_move_else_source(
+						const move = get_target_move(
 							state.currentMove,
 							chessStudy,
 							repertoire,
+							null,
 						);
 						switch (event.classification) {
-							case 'qmarkqmark': {
-								state.currentMove.nags = move.nags = annotate_move_qmarkqmark(
-									move.nags as NumericAnnotationGlyph[],
-								);
-								break;
-							}
 							case 'bangbang': {
-								state.currentMove.nags = move.nags = annotate_move_bangbang(
-									move.nags as NumericAnnotationGlyph[],
-								);
+								state.currentMove.annotateXclamXclam();
+								if (move) {
+									move.nags = state.currentMove.nags;
+								}
 								break;
 							}
 							case 'bang': {
-								state.currentMove.nags = move.nags = annotate_move_bang(
-									move.nags as NumericAnnotationGlyph[],
-								);
+								state.currentMove = state.currentMove.annotateXclam();
+								if (move) {
+									move.nags = state.currentMove.nags;
+								}
 								break;
 							}
 							case 'bangqmark': {
-								state.currentMove.nags = move.nags = annotate_move_bangqmark(
-									move.nags as NumericAnnotationGlyph[],
-								);
+								state.currentMove = state.currentMove.annotateXclamQmark();
+								if (move) {
+									move.nags = state.currentMove.nags;
+								}
 								break;
 							}
 							case 'qmarkbang': {
-								state.currentMove.nags = move.nags = annotate_move_qmarkbang(
-									move.nags as NumericAnnotationGlyph[],
-								);
+								state.currentMove = state.currentMove.annotateQmarkXclam();
+								if (move) {
+									move.nags = state.currentMove.nags;
+								}
 								break;
 							}
 							case 'qmark': {
-								state.currentMove.nags = move.nags = annotate_move_qmark(
-									move.nags as NumericAnnotationGlyph[],
-								);
+								state.currentMove = state.currentMove.annotateQmark();
+								if (move) {
+									move.nags = state.currentMove.nags;
+								}
+								break;
+							}
+							case 'qmarkqmark': {
+								state.currentMove = state.currentMove.annotateQmarkQmark();
+								if (move) {
+									move.nags = state.currentMove.nags;
+								}
 								break;
 							}
 							default: {
-								state.currentMove.nags = move.nags = remove_move_annotations(
-									move.nags as NumericAnnotationGlyph[],
-								);
+								state.currentMove = state.currentMove.removeMoveAnnotation();
+								if (move) {
+									move.nags = state.currentMove.nags;
+								}
+								break;
 							}
 						}
 					} else {
@@ -484,15 +498,17 @@ export const ChessStudy = ({
 						);
 						switch (event.direction) {
 							case 1: {
-								state.currentMove.nags = move.nags = increase_move_evaluation(
-									move.nags as NumericAnnotationGlyph[],
-								);
+								state.currentMove.increaseMoveAnnotation();
+								if (move) {
+									move.nags = state.currentMove.nags;
+								}
 								break;
 							}
 							case -1: {
-								state.currentMove.nags = move.nags = decrease_move_evaluation(
-									move.nags as NumericAnnotationGlyph[],
-								);
+								state.currentMove.decreaseMoveAnnotation();
+								if (move) {
+									move.nags = state.currentMove.nags;
+								}
 								break;
 							}
 						}
@@ -510,13 +526,13 @@ export const ChessStudy = ({
 						switch (event.direction) {
 							case 1: {
 								state.currentMove.nags = move.nags = increase_position_evaluation(
-									move.nags as NumericAnnotationGlyph[],
+									move.nags,
 								);
 								break;
 							}
 							case -1: {
 								state.currentMove.nags = move.nags = decrease_position_evaluation(
-									move.nags as NumericAnnotationGlyph[],
+									move.nags,
 								);
 								break;
 							}
@@ -596,12 +612,14 @@ export const ChessStudy = ({
 			await studyLoader.saveNeoStudy(
 				gameState.chessStudy,
 				gameState.chessStudyComments,
+				gameState.chessStudyShapes,
 				chessStudyId,
 			);
 			if (gameState.repertoire) {
 				await studyLoader.saveNeoStudy(
 					gameState.repertoire,
 					gameState.repertoireComments,
+					gameState.repertoireShapes,
 					repertoireId,
 				);
 			}
@@ -616,8 +634,10 @@ export const ChessStudy = ({
 		studyLoader,
 		gameState.chessStudy,
 		gameState.chessStudyComments,
+		gameState.chessStudyShapes,
 		gameState.repertoire,
 		gameState.repertoireComments,
+		gameState.repertoireShapes,
 	]);
 
 	const autoShapes: DrawShape[] = useMemo(() => {
@@ -647,7 +667,6 @@ export const ChessStudy = ({
 
 	const moveLabel = useMemo(
 		() => {
-			console.log('Updating the move Label...');
 			const move = gameState.currentMove;
 			if (move) {
 				return move?.san;
@@ -667,7 +686,6 @@ export const ChessStudy = ({
 	);
 
 	const currentComment = useMemo(() => {
-		console.log('Updating currentComment...');
 		return comment_from_game_state(gameState);
 	}, [gameState]);
 
@@ -736,6 +754,7 @@ export const ChessStudy = ({
 									const jgn = jgn_from_neo(
 										gameState.chessStudy,
 										gameState.chessStudyComments,
+										gameState.chessStudyShapes,
 									);
 									const pgn_string = jgn_to_pgn_string(jgn);
 									navigator.clipboard
@@ -809,7 +828,6 @@ export const ChessStudy = ({
 						gameState.currentMove ? nags_annotation(gameState.currentMove.nags) : null
 					}
 					onClassify={(classification: MoveAnnotation | null) => {
-						console.log('onClassify', classification);
 						dispatch({ type: 'SET_MOVE_ANNOTATION', classification });
 					}}
 					isLocked={/*isLocked*/ false}

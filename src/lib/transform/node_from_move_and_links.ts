@@ -21,7 +21,6 @@ export function node_from_move_and_links(
 		| 'nags'
 		| 'promotion'
 		| 'san'
-		| 'shapes'
 		| 'to'
 	>,
 	left: NeoMove | null,
@@ -37,7 +36,6 @@ export function node_from_move_and_links(
 		move.nags,
 		move.promotion,
 		move.san,
-		move.shapes,
 		move.to,
 		left,
 		right,

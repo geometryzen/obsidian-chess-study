@@ -1,4 +1,22 @@
-import { DrawShape } from 'chessground/draw';
+import {
+	annotate_move_qmark,
+	annotate_move_qmark_qmark,
+	annotate_move_qmark_xclam,
+	annotate_move_xclam,
+	annotate_move_xclam_qmark,
+	annotate_move_xclam_xclam,
+	contains_nag,
+	decrease_move_evaluation,
+	increase_move_evaluation,
+	NAG_qmark,
+	NAG_qmark_qmark,
+	NAG_qmark_xclam,
+	NAG_xclam,
+	NAG_xclam_qmark,
+	NAG_xclam_xclam,
+	remove_move_annotations,
+} from '../NumericAnnotationGlyphs';
+import { is_shallow_arrays_equal } from '../lang/is_shallow_arrays_equal';
 
 export class NeoMove {
 	/**
@@ -37,10 +55,6 @@ export class NeoMove {
 	 * The Standard Algebraic Notation for this move.
 	 */
 	readonly san: string;
-	/**
-	 * The shapes that should be drawn after this move has been made.
-	 */
-	shapes: DrawShape[];
 	/**
 	 * The desination square of this move.
 	 */
@@ -91,10 +105,6 @@ export class NeoMove {
 		 */
 		san: string,
 		/**
-		 * The shapes that should be drawn after this move has been made.
-		 */
-		shapes: DrawShape[],
-		/**
 		 * The desination square of this move.
 		 */
 		to: string,
@@ -116,9 +126,95 @@ export class NeoMove {
 		this.nags = nags;
 		this.promotion = promotion;
 		this.san = san;
-		this.shapes = shapes;
 		this.to = to;
 		this.left = left;
 		this.right = right;
+	}
+	annotateXclamXclam(): void {
+		if (contains_nag(this.nags, NAG_xclam_xclam)) {
+			return;
+		} else {
+			this.nags = annotate_move_xclam_xclam(this.nags);
+		}
+	}
+	annotateXclam(): NeoMove {
+		if (contains_nag(this.nags, NAG_xclam)) {
+			return this;
+		} else {
+			const nags = annotate_move_xclam(this.nags);
+			return this.cloneWithNags(nags);
+		}
+	}
+	annotateXclamQmark(): NeoMove {
+		if (contains_nag(this.nags, NAG_xclam_qmark)) {
+			return this;
+		} else {
+			const nags = annotate_move_xclam_qmark(this.nags);
+			return this.cloneWithNags(nags);
+		}
+	}
+	annotateQmarkXclam(): NeoMove {
+		if (contains_nag(this.nags, NAG_qmark_xclam)) {
+			return this;
+		} else {
+			const nags = annotate_move_qmark_xclam(this.nags);
+			return this.cloneWithNags(nags);
+		}
+	}
+	annotateQmark(): NeoMove {
+		if (contains_nag(this.nags, NAG_qmark)) {
+			return this;
+		} else {
+			const nags = annotate_move_qmark(this.nags);
+			return this.cloneWithNags(nags);
+		}
+	}
+	annotateQmarkQmark(): NeoMove {
+		if (contains_nag(this.nags, NAG_qmark_qmark)) {
+			return this;
+		} else {
+			const nags = annotate_move_qmark_qmark(this.nags);
+			return this.cloneWithNags(nags);
+		}
+	}
+	increaseMoveAnnotation(): void {
+		const nags = increase_move_evaluation(this.nags);
+		if (is_shallow_arrays_equal(nags, this.nags)) {
+			return;
+		} else {
+			this.nags = nags;
+		}
+	}
+	decreaseMoveAnnotation(): void {
+		const nags = decrease_move_evaluation(this.nags);
+		if (is_shallow_arrays_equal(nags, this.nags)) {
+			return;
+		} else {
+			this.nags = nags;
+		}
+	}
+	removeMoveAnnotation(): NeoMove {
+		const nags = remove_move_annotations(this.nags);
+		if (is_shallow_arrays_equal(nags, this.nags)) {
+			return this;
+		} else {
+			return this.cloneWithNags(nags);
+		}
+	}
+	cloneWithNags(nags: number[]): NeoMove {
+		return new NeoMove(
+			this.after,
+			this.clock,
+			this.color,
+			this.evaluation,
+			this.from,
+			this.moveId,
+			nags,
+			this.promotion,
+			this.san,
+			this.to,
+			this.left,
+			this.right,
+		);
 	}
 }

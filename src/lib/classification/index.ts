@@ -6,12 +6,12 @@
  */
 
 import {
-	NAG_excellent_move,
-	NAG_good_move,
-	NAG_poor_move,
-	NAG_questionable_move,
-	NAG_speculative_move,
-	NAG_very_poor_move,
+	NAG_xclam_xclam,
+	NAG_xclam,
+	NAG_qmark,
+	NAG_qmark_xclam,
+	NAG_xclam_qmark,
+	NAG_qmark_qmark,
 } from '../NumericAnnotationGlyphs';
 
 export type MoveAnnotation =
@@ -36,21 +36,21 @@ export const moveAnnotationMap: Record<MoveAnnotation, MoveAnnotationInfo> = {
 		glyph: '!!',
 		color: '#26c2a3',
 		shortcut: '1',
-		nag: NAG_excellent_move,
+		nag: NAG_xclam_xclam,
 	},
 	bang: {
 		label: 'Great',
 		glyph: '!',
 		color: '#5c8bb0',
 		shortcut: '2',
-		nag: NAG_good_move,
+		nag: NAG_xclam,
 	},
 	bangqmark: {
 		label: 'Interesting',
 		glyph: '!?',
 		color: '#96af8b',
 		shortcut: '5',
-		nag: NAG_speculative_move,
+		nag: NAG_xclam_qmark,
 	},
 	/*
 	excellent: {
@@ -75,21 +75,21 @@ export const moveAnnotationMap: Record<MoveAnnotation, MoveAnnotationInfo> = {
 		glyph: '?!',
 		color: '#f7c631',
 		shortcut: '5',
-		nag: NAG_questionable_move,
+		nag: NAG_qmark_xclam,
 	},
 	qmark: {
 		label: 'Mistake',
 		glyph: '?',
 		color: '#ffa459',
 		shortcut: '6',
-		nag: NAG_poor_move,
+		nag: NAG_qmark,
 	},
 	qmarkqmark: {
 		label: 'Blunder',
 		glyph: '??',
 		color: '#fa412d',
 		shortcut: '7',
-		nag: NAG_very_poor_move,
+		nag: NAG_qmark_qmark,
 	},
 };
 

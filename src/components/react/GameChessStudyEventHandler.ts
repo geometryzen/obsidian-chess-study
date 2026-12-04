@@ -2,22 +2,22 @@ import { Chess as ChessPosition, Move } from 'chess.js';
 import { Api as ChessView } from 'chessground/api';
 import { DrawShape } from 'chessground/draw';
 import { deserializePreOrder } from '../../lib/neo/deserializePreOrder.js';
-import { ensure_move_is_neo_move_or_variation } from './ensure_move_is_neo_move_or_variation.js';
+import { ensure_target_moves } from '../../lib/neo/ensure_target_moves.js';
 import { first_neo_move } from '../../lib/neo/first_neo_move.js';
-import { get_next_move } from '../../lib/neo/get_next_move.js';
 import { get_move_by_id } from '../../lib/neo/get_move_by_id.js';
-import { move_from_user_move } from './move_from_user_move.js';
+import { get_next_move } from '../../lib/neo/get_next_move.js';
+import { get_target_move } from '../../lib/neo/get_target_move.js';
+import { get_variation_next } from '../../lib/neo/get_variation_next.js';
 import { NeoMove } from '../../lib/neo/NeoMove.js';
 import { NeoStudy } from '../../lib/neo/NeoStudy.js';
 import { rightmost_node } from '../../lib/neo/rightmost_node.js';
 import { serializePreOrder } from '../../lib/neo/serializePreOrder.js';
 import { display_relative_move } from '../../lib/ui-state/display_relative_move.js';
 import { update_board_view_from_position } from '../../lib/ui-state/update_board_view_from_position.js';
-import { GameState } from './GameState.js';
 import { ChessStudyEventHandler } from './ChessStudyEventHandler.js';
-import { get_variation_next } from '../../lib/neo/get_variation_next.js';
-import { get_target_move } from '../../lib/neo/get_target_move.js';
-import { ensure_target_moves } from '../../lib/neo/ensure_target_moves.js';
+import { ensure_move_is_neo_move_or_variation } from './ensure_move_is_neo_move_or_variation.js';
+import { GameState } from './GameState.js';
+import { move_from_user_move } from './move_from_user_move.js';
 
 export class GameChessStudyEventHandler implements ChessStudyEventHandler {
 	readonly #chessView: ChessView | null;
@@ -163,10 +163,10 @@ export class GameChessStudyEventHandler implements ChessStudyEventHandler {
 			null,
 		);
 		if (currentRepertoireMove) {
-			return currentRepertoireMove.shapes;
+			return state.repertoireShapes.getByMoveId(currentRepertoireMove.moveId);
 		} else {
 			if (state.currentMove) {
-				return state.currentMove.shapes;
+				return state.chessStudyShapes.getByMoveId(state.currentMove.moveId);
 			} else {
 				return state.chessStudy.shapes;
 			}

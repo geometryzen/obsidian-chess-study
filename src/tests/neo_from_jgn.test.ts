@@ -51,7 +51,7 @@ describe('neo_from_jgn', () => {
 			rootFEN: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		};
 
-		const { model, comments } = neo_from_jgn(json);
+		const { model, comments, shapes } = neo_from_jgn(json);
 
 		expect(model.comment).toBe(json.comment);
 		expect(model.headers).toBe(json.headers);
@@ -68,7 +68,7 @@ describe('neo_from_jgn', () => {
 		expect(root.nags).toBe(move.nags);
 		expect(root.promotion).toBe(move.promotion);
 		expect(root.san).toBe(move.san);
-		expect(root.shapes).toBe(move.shapes);
+		expect(shapes.getByMoveId(root.moveId)).toBe(move.shapes);
 		expect(root.to).toBe(move.to);
 		expect(root.left).toBe(null);
 		expect(root.right).toBe(null);
@@ -110,7 +110,7 @@ describe('neo_from_jgn', () => {
 			rootFEN: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		};
 
-		const { model, comments } = neo_from_jgn(json);
+		const { model, comments, shapes } = neo_from_jgn(json);
 
 		expect(model.comment).toBe(json.comment);
 		expect(model.headers).toBe(json.headers);
@@ -128,7 +128,7 @@ describe('neo_from_jgn', () => {
 		expect(root.nags).toBe(white_move.nags);
 		expect(root.promotion).toBe(white_move.promotion);
 		expect(root.san).toBe(white_move.san);
-		expect(root.shapes).toBe(white_move.shapes);
+		expect(shapes.getByMoveId(root.moveId)).toBe(white_move.shapes);
 		expect(root.to).toBe(white_move.to);
 
 		expect(root.left).not.toBe(null);
@@ -144,7 +144,7 @@ describe('neo_from_jgn', () => {
 		expect(left.nags).toBe(black_move.nags);
 		expect(left.promotion).toBe(black_move.promotion);
 		expect(left.san).toBe(black_move.san);
-		expect(left.shapes).toBe(black_move.shapes);
+		expect(shapes.getByMoveId(left.moveId)).toBe(black_move.shapes);
 		expect(left.to).toBe(black_move.to);
 		expect(left.left).toBe(null);
 		expect(root.right).toBe(null);
@@ -191,7 +191,7 @@ describe('neo_from_jgn', () => {
 			rootFEN: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		};
 
-		const { model, comments } = neo_from_jgn(json);
+		const { model, comments, shapes } = neo_from_jgn(json);
 
 		expect(model.comment).toBe(json.comment);
 		expect(model.headers).toBe(json.headers);
@@ -209,7 +209,7 @@ describe('neo_from_jgn', () => {
 		expect(root.nags).toBe(e4_move.nags);
 		expect(root.promotion).toBe(e4_move.promotion);
 		expect(root.san).toBe(e4_move.san);
-		expect(root.shapes).toBe(e4_move.shapes);
+		expect(shapes.getByMoveId(root.moveId)).toBe(e4_move.shapes);
 		expect(root.to).toBe(e4_move.to);
 
 		expect(root.left).not.toBe(null);
@@ -226,7 +226,7 @@ describe('neo_from_jgn', () => {
 		expect(right.nags).toBe(d4_move.nags);
 		expect(right.promotion).toBe(d4_move.promotion);
 		expect(right.san).toBe(d4_move.san);
-		expect(right.shapes).toBe(d4_move.shapes);
+		expect(shapes.getByMoveId(right.moveId)).toBe(d4_move.shapes);
 		expect(right.to).toBe(d4_move.to);
 		expect(right.left).toBe(null);
 		expect(right.right).toBe(null);
@@ -291,7 +291,7 @@ describe('neo_from_jgn', () => {
 			rootFEN: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		};
 
-		const { model, comments } = neo_from_jgn(json);
+		const { model, comments, shapes } = neo_from_jgn(json);
 
 		expect(model.comment).toBe(json.comment);
 		expect(model.headers).toBe(json.headers);
@@ -309,7 +309,7 @@ describe('neo_from_jgn', () => {
 		expect(e4_node.nags).toBe(e4_move.nags);
 		expect(e4_node.promotion).toBe(e4_move.promotion);
 		expect(e4_node.san).toBe(e4_move.san);
-		expect(e4_node.shapes).toBe(e4_move.shapes);
+		expect(shapes.getByMoveId(e4_node.moveId)).toBe(e4_move.shapes);
 		expect(e4_node.to).toBe(e4_move.to);
 
 		expect(e4_node.left).toBe(null);
@@ -326,7 +326,7 @@ describe('neo_from_jgn', () => {
 		expect(d4_node.nags).toBe(d4_move.nags);
 		expect(d4_node.promotion).toBe(d4_move.promotion);
 		expect(d4_node.san).toBe(d4_move.san);
-		expect(d4_node.shapes).toBe(d4_move.shapes);
+		expect(shapes.getByMoveId(d4_node.moveId)).toBe(d4_move.shapes);
 		expect(d4_node.to).toBe(d4_move.to);
 		expect(d4_node.left).toBe(null);
 		// The right of the d4_mode should be c4

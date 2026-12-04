@@ -8,7 +8,6 @@ import { get_variation_depth } from '../../lib/neo/get_variation_depth';
 import { get_variation_next } from '../../lib/neo/get_variation_next';
 import { is_main_line, is_prior_move } from '../../lib/neo/is_parent';
 import { NeoMove } from '../../lib/neo/NeoMove';
-import { NumericAnnotationGlyph } from '../../lib/NumericAnnotationGlyphs';
 import { Controls } from './Controls';
 import { MoveIndicator } from './MoveIndicator';
 import { MoveItem } from './MoveItem';
@@ -30,7 +29,7 @@ export const NeoMovesViewer = React.memo((props: NeoMovesViewerProps) => {
 	// The idea here is to compute a data structure that is easier for the UI to build.
 	// We might even test this mapping in automated tests.
 	// I strongly suspect that the UI is not updating because of the way that useMemo checks for changes in dependencies.
-	// If I mutate a part or the tree that is lower than the root then the root itself does no change.
+	// If I mutate a part or the tree that is lower than the root then the root itself does not change.
 	// The problem is not really useMemo but the mutation of the tree.
 	// I think useImmerReducer may be problematic.
 	const { data, rows } = useMemo(() => {
@@ -116,8 +115,7 @@ export const NeoMovesViewer = React.memo((props: NeoMovesViewerProps) => {
 										san={white ? white.san : '...'}
 										nags={
 											white
-												? (get_target_move_else_source(white, chessStudy, repertoire)
-														.nags as NumericAnnotationGlyph[])
+												? get_target_move_else_source(white, chessStudy, repertoire).nags
 												: []
 										}
 										isCurrentMove={white ? white.moveId === currentMove?.moveId : false}
@@ -132,8 +130,7 @@ export const NeoMovesViewer = React.memo((props: NeoMovesViewerProps) => {
 										san={black ? black.san : '...'}
 										nags={
 											black
-												? (get_target_move_else_source(black, chessStudy, repertoire)
-														.nags as NumericAnnotationGlyph[])
+												? get_target_move_else_source(black, chessStudy, repertoire).nags
 												: []
 										}
 										isCurrentMove={black ? black.moveId === currentMove?.moveId : false}

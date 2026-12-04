@@ -9,10 +9,14 @@ export function get_target_move(
 	targetStudy: NeoStudy | null,
 	defaultMove: NeoMove | null,
 ): NeoMove | null {
-	const sans = path_from_move(sourceStudy.root, sourceMove);
-	const moves = moves_from_path(targetStudy?.root, sans);
-	if (moves.length == sans.length) {
-		return moves[moves.length - 1];
+	if (targetStudy && targetStudy.root) {
+		const sans = path_from_move(sourceStudy.root, sourceMove);
+		const moves = moves_from_path(targetStudy.root, sans);
+		if (moves.length == sans.length) {
+			return moves[moves.length - 1];
+		} else {
+			return defaultMove;
+		}
 	} else {
 		return defaultMove;
 	}
@@ -22,11 +26,10 @@ export function get_target_move_else_source(
 	sourceStudy: NeoStudy,
 	targetStudy: NeoStudy | null,
 ): NeoMove {
-	const sans = path_from_move(sourceStudy.root, sourceMove);
-	const moves = moves_from_path(targetStudy?.root, sans);
-	if (moves.length == sans.length) {
-		return moves[moves.length - 1];
-	} else {
-		return sourceMove;
-	}
+	return get_target_move(
+		sourceMove,
+		sourceStudy,
+		targetStudy,
+		sourceMove,
+	) as NeoMove;
 }

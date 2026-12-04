@@ -13,7 +13,6 @@ export function get_current_chessstudy_move(
 		const moveId = currentMove.moveId;
 
 		if (moveId) {
-			console.log('get_move_by_id');
 			return get_move_by_id(chessStudy, moveId);
 		} else {
 			return null;

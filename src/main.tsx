@@ -45,6 +45,7 @@ import { ObsidianChessStudyLoader } from './lib/obsidian/ObsidianChessStudyLoade
 import { compile_pgn_or_fen } from './lib/parsing/compile_pgn_or_fen';
 import './main.css';
 import { BoardOrientation, ChessStudyPluginSettings } from './settings';
+import { NeoShapes } from './lib/neo/NeoShapes';
 
 const CHESSSTUDY_ID_YAML_NAME = 'chessStudyId';
 const REPERTOIRE_ID_YAML_NAME = 'repertoireId';
@@ -126,14 +127,20 @@ export default class ChessStudyPlugin extends Plugin {
 				}
 
 				try {
-					const { model: chessStudy, comments: chessStudyComments } =
-						await this.#studyLoader.loadNeoStudy(chessStudyId);
+					const {
+						model: chessStudy,
+						comments: chessStudyComments,
+						shapes: chessStudyShapes,
+					} = await this.#studyLoader.loadNeoStudy(chessStudyId);
 
 					// If there is a repertoire specified, load that as well.
 					if (typeof repertoireId === 'string' && repertoireId.trim().length > 0) {
 						try {
-							const { model: repertoire, comments: repertoireComments } =
-								await this.#studyLoader.loadNeoStudy(repertoireId);
+							const {
+								model: repertoire,
+								comments: repertoireComments,
+								shapes: repertoireShapes,
+							} = await this.#studyLoader.loadNeoStudy(repertoireId);
 
 							ensure_target_moves(chessStudy, repertoire);
 
@@ -145,8 +152,10 @@ export default class ChessStudyPlugin extends Plugin {
 									this.settings,
 									chessStudy,
 									chessStudyComments,
+									chessStudyShapes,
 									repertoire,
 									repertoireComments,
+									repertoireShapes,
 									this.#studyLoader,
 								),
 							);
@@ -165,8 +174,10 @@ export default class ChessStudyPlugin extends Plugin {
 								this.settings,
 								chessStudy,
 								chessStudyComments,
+								chessStudyShapes,
 								null,
 								new NeoComments(),
+								new NeoShapes(),
 								this.#studyLoader,
 							),
 						);

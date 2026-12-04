@@ -262,7 +262,7 @@ export class RepertoireChessStudyEventHandler implements ChessStudyEventHandler 
 	 */
 	shapes(state: GameState): DrawShape[] {
 		if (state.currentMove) {
-			return state.currentMove.shapes;
+			return state.chessStudyShapes.getByMoveId(state.currentMove.moveId);
 		} else {
 			return state.chessStudy.shapes;
 		}

@@ -13,7 +13,7 @@ import { ROOT_FEN } from '../chess-logic/ROOT_FEN';
 import { getChessDataFormat } from '../fen-or-pgn';
 import { JgnMove, JgnVariation } from '../jgn/JgnMove';
 import { JgnStudy } from '../jgn/JgnStudy';
-import { NAG_null, NumericAnnotationGlyph } from '../NumericAnnotationGlyphs';
+import { NAG_null } from '../NumericAnnotationGlyphs';
 
 /**
  * Convert chess.js to our proprietary format.
@@ -283,12 +283,12 @@ function game_comment_to_json_comment(
 	}
 }
 
-function nag_to_nags(ns: string[]): NumericAnnotationGlyph[] {
+function nag_to_nags(ns: string[]): number[] {
 	if (Array.isArray(ns)) {
 		return ns.map((n) => {
 			if (n.startsWith('$')) {
 				// TODO: Some verification of the casting here?
-				return parseInt(n.substring(1)) as NumericAnnotationGlyph;
+				return parseInt(n.substring(1));
 			} else {
 				// Null annotation or should we throw it away?
 				return NAG_null;
