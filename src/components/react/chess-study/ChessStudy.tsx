@@ -53,7 +53,7 @@ import { ChessStudyEventHandler } from '../ChessStudyEventHandler';
 import { comment_from_game_state } from '../comment_from_game_state';
 import { CommentSection } from '../CommentSection';
 import { createChessStudyEventHandler } from '../createChessStudyEventHandler';
-// import { EvalBar } from '../evaluation-bar';
+import { EvalBar } from '../evaluation-bar';
 import { NeoComments } from '../../../lib/neo/NeoComments';
 import { initialOrientation } from '../../../lib/orientation';
 import { GameState } from '../GameState';
@@ -152,7 +152,7 @@ export const ChessStudy = ({
 		// initialPosition: ignoreMe,
 		readOnly,
 		showCoordinates,
-		// showEvaluation,
+		showEvaluation,
 		chessStudyKind,
 		viewComments,
 		chessStudyId,
@@ -805,6 +805,10 @@ export const ChessStudy = ({
 		<div className="chess-study">
 			<div className="cs-main">
 				<div className="cs-board-row">
+					{showEvaluation && (
+						<EvalBar fen={chessLogic.fen()} orientation={orientation} />
+					)}
+
 					<div className="cs-board-wrap">
 						<ChessgroundWrapper
 							api={chessView}

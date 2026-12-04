@@ -4,7 +4,7 @@
  * down", not for the second decimal: a deeper search moves the number, rarely
  * the verdict.
  */
-export const EVALUATION_DEPTH = 12;
+export const EVALUATION_DEPTH = 23;
 
 /** Always from White's side, so the bar never has to know whose move it is. */
 export type Evaluation =
