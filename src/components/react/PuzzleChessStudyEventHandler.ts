@@ -2,17 +2,17 @@ import { Chess as ChessPosition, Move } from 'chess.js';
 import { Api as ChessView } from 'chessground/api';
 import { DrawShape } from 'chessground/draw';
 import { Dispatch, SetStateAction } from 'react';
+import { initialize_position } from '../../lib/chess-logic/initialize_position';
+import { CompletedPosition } from '../../lib/config/CompletedPosition';
 import { first_neo_move } from '../../lib/neo/first_neo_move';
 import { get_move_by_id } from '../../lib/neo/get_move_by_id';
 import { get_next_moves } from '../../lib/neo/get_next_moves';
+import { has_next_moves } from '../../lib/neo/has_next_moves';
+import { initial_move_from_neo_study } from '../../lib/neo/initial_move_from_neo_study';
+import { is_correct_move } from '../../lib/neo/nags-helpers';
 import { NeoMove } from '../../lib/neo/NeoMove';
 import { update_board_view_from_position } from '../../lib/ui-state/update_board_view_from_position';
 import { ChessStudyEventHandler } from './ChessStudyEventHandler';
-import { initial_move_from_neo_study } from '../../lib/neo/initial_move_from_neo_study';
-import { initialize_position } from '../../lib/chess-logic/initialize_position';
-import { has_next_moves } from '../../lib/neo/has_next_moves';
-import { is_correct_move } from '../../lib/neo/nags-helpers';
-import { CompletedPosition } from '../../lib/config/CompletedPosition';
 import { GameState } from './GameState';
 
 export function random_element<T>(xs: T[]): T {
@@ -136,7 +136,7 @@ export class PuzzleChessStudyEventHandler implements ChessStudyEventHandler {
 			// Make sure that the user plays only correct moves.
 			const variations = get_next_moves(current_move);
 			const correct_moves = variations.filter((variation) =>
-				is_correct_move(variation),
+				is_correct_move(variation, state.chessStudyNags),
 			);
 			if (correct_moves.length > 0) {
 				const matching_moves = correct_moves.filter(

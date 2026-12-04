@@ -1,6 +1,7 @@
 import { JgnMove, JgnVariation } from '../jgn/JgnMove';
 import { NeoComments } from '../neo/NeoComments';
 import { NeoMove } from '../neo/NeoMove';
+import { NeoNags } from '../neo/NeoNags';
 import { NeoShapes } from '../neo/NeoShapes';
 
 export function move_from_node_and_variations(
@@ -10,7 +11,6 @@ export function move_from_node_and_variations(
 		| 'color'
 		| 'from'
 		| 'moveId'
-		| 'nags'
 		| 'promotion'
 		| 'san'
 		| 'to'
@@ -19,6 +19,7 @@ export function move_from_node_and_variations(
 	>,
 	variations: JgnVariation[],
 	comments: NeoComments,
+	nags: NeoNags,
 	shapes: NeoShapes,
 ): JgnMove {
 	const move: JgnMove = {
@@ -27,7 +28,7 @@ export function move_from_node_and_variations(
 		comment: comments.getByMoveId(node.moveId),
 		from: node.from,
 		moveId: node.moveId,
-		nags: node.nags,
+		nags: nags.getByMoveId(node.moveId),
 		promotion: node.promotion,
 		san: node.san,
 		shapes: shapes.getByMoveId(node.moveId),

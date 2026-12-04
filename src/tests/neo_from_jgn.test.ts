@@ -51,7 +51,7 @@ describe('neo_from_jgn', () => {
 			rootFEN: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		};
 
-		const { model, comments, shapes } = neo_from_jgn(json);
+		const { model, comments, nags, shapes } = neo_from_jgn(json);
 
 		expect(model.comment).toBe(json.comment);
 		expect(model.headers).toBe(json.headers);
@@ -65,7 +65,7 @@ describe('neo_from_jgn', () => {
 		expect(root.from).toBe(move.from);
 		// Do we need to preseve the move identifier?
 		expect(root.moveId).toBe(move.moveId);
-		expect(root.nags).toBe(move.nags);
+		expect(nags.getByMoveId(root.moveId)).toBe(move.nags);
 		expect(root.promotion).toBe(move.promotion);
 		expect(root.san).toBe(move.san);
 		expect(shapes.getByMoveId(root.moveId)).toBe(move.shapes);
@@ -110,7 +110,7 @@ describe('neo_from_jgn', () => {
 			rootFEN: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		};
 
-		const { model, comments, shapes } = neo_from_jgn(json);
+		const { model, comments, nags, shapes } = neo_from_jgn(json);
 
 		expect(model.comment).toBe(json.comment);
 		expect(model.headers).toBe(json.headers);
@@ -125,7 +125,7 @@ describe('neo_from_jgn', () => {
 		expect(root.from).toBe(white_move.from);
 		// Do we need to preseve the move identifier?
 		expect(root.moveId).toBe(white_move.moveId);
-		expect(root.nags).toBe(white_move.nags);
+		expect(nags.getByMoveId(root.moveId)).toBe(white_move.nags);
 		expect(root.promotion).toBe(white_move.promotion);
 		expect(root.san).toBe(white_move.san);
 		expect(shapes.getByMoveId(root.moveId)).toBe(white_move.shapes);
@@ -141,7 +141,7 @@ describe('neo_from_jgn', () => {
 		expect(left.from).toBe(black_move.from);
 		// Do we need to preseve the move identifier?
 		expect(left.moveId).toBe(black_move.moveId);
-		expect(left.nags).toBe(black_move.nags);
+		expect(nags.getByMoveId(left.moveId)).toBe(black_move.nags);
 		expect(left.promotion).toBe(black_move.promotion);
 		expect(left.san).toBe(black_move.san);
 		expect(shapes.getByMoveId(left.moveId)).toBe(black_move.shapes);
@@ -191,7 +191,7 @@ describe('neo_from_jgn', () => {
 			rootFEN: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		};
 
-		const { model, comments, shapes } = neo_from_jgn(json);
+		const { model, comments, nags, shapes } = neo_from_jgn(json);
 
 		expect(model.comment).toBe(json.comment);
 		expect(model.headers).toBe(json.headers);
@@ -206,7 +206,7 @@ describe('neo_from_jgn', () => {
 		expect(root.from).toBe(e4_move.from);
 		// Do we need to preseve the move identifier?
 		expect(root.moveId).toBe(e4_move.moveId);
-		expect(root.nags).toBe(e4_move.nags);
+		expect(nags.getByMoveId(root.moveId)).toBe(e4_move.nags);
 		expect(root.promotion).toBe(e4_move.promotion);
 		expect(root.san).toBe(e4_move.san);
 		expect(shapes.getByMoveId(root.moveId)).toBe(e4_move.shapes);
@@ -223,7 +223,7 @@ describe('neo_from_jgn', () => {
 		expect(right.from).toBe(d4_move.from);
 		// Do we need to preseve the move identifier?
 		expect(right.moveId).toBe(d4_move.moveId);
-		expect(right.nags).toBe(d4_move.nags);
+		expect(nags.getByMoveId(right.moveId)).toBe(d4_move.nags);
 		expect(right.promotion).toBe(d4_move.promotion);
 		expect(right.san).toBe(d4_move.san);
 		expect(shapes.getByMoveId(right.moveId)).toBe(d4_move.shapes);
@@ -291,7 +291,7 @@ describe('neo_from_jgn', () => {
 			rootFEN: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		};
 
-		const { model, comments, shapes } = neo_from_jgn(json);
+		const { model, comments, nags, shapes } = neo_from_jgn(json);
 
 		expect(model.comment).toBe(json.comment);
 		expect(model.headers).toBe(json.headers);
@@ -306,7 +306,7 @@ describe('neo_from_jgn', () => {
 		expect(e4_node.from).toBe(e4_move.from);
 		// Do we need to preseve the move identifier?
 		expect(e4_node.moveId).toBe(e4_move.moveId);
-		expect(e4_node.nags).toBe(e4_move.nags);
+		expect(nags.getByMoveId(e4_node.moveId)).toBe(e4_move.nags);
 		expect(e4_node.promotion).toBe(e4_move.promotion);
 		expect(e4_node.san).toBe(e4_move.san);
 		expect(shapes.getByMoveId(e4_node.moveId)).toBe(e4_move.shapes);
@@ -323,7 +323,7 @@ describe('neo_from_jgn', () => {
 		expect(d4_node.from).toBe(d4_move.from);
 		// Do we need to preseve the move identifier?
 		expect(d4_node.moveId).toBe(d4_move.moveId);
-		expect(d4_node.nags).toBe(d4_move.nags);
+		expect(nags.getByMoveId(d4_node.moveId)).toBe(d4_move.nags);
 		expect(d4_node.promotion).toBe(d4_move.promotion);
 		expect(d4_node.san).toBe(d4_move.san);
 		expect(shapes.getByMoveId(d4_node.moveId)).toBe(d4_move.shapes);

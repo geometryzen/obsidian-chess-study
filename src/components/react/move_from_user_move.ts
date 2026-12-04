@@ -10,7 +10,6 @@ export function move_from_user_move(
 	// TODO: Perhaps all of these should be external?
 	const clock: string | undefined = void 0;
 	const evaluation: number | undefined = void 0;
-	const nags: number[] = [];
 	return new NeoMove(
 		m.after,
 		clock,
@@ -18,7 +17,6 @@ export function move_from_user_move(
 		evaluation,
 		m.from,
 		nanoid(),
-		nags,
 		m.promotion,
 		m.san,
 		m.to,

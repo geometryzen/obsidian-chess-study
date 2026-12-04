@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { dfsGeneratorRL } from '../../lib/neo/dfsGeneratorRL';
 import { find_parent } from '../../lib/neo/find_parent';
 import { get_next_move } from '../../lib/neo/get_next_move';
-import { get_target_move_else_source } from '../../lib/neo/get_target_move';
+import { get_target_nags_else_source_nags } from '../../lib/neo/get_target_move';
 import { get_variation_depth } from '../../lib/neo/get_variation_depth';
 import { get_variation_next } from '../../lib/neo/get_variation_next';
 import { is_main_line, is_prior_move } from '../../lib/neo/is_parent';
@@ -16,7 +16,9 @@ import { NeoMovesViewerProps } from './NeoMovesViewerProps';
 export const NeoMovesViewer = React.memo((props: NeoMovesViewerProps) => {
 	const {
 		chessStudy,
+		chessStudyNags,
 		repertoire,
+		repertoireNags,
 		// neoMoves,
 		currentMove,
 		// initialPlayer,
@@ -115,7 +117,13 @@ export const NeoMovesViewer = React.memo((props: NeoMovesViewerProps) => {
 										san={white ? white.san : '...'}
 										nags={
 											white
-												? get_target_move_else_source(white, chessStudy, repertoire).nags
+												? get_target_nags_else_source_nags(
+														white,
+														chessStudy,
+														chessStudyNags,
+														repertoire,
+														repertoireNags,
+													)
 												: []
 										}
 										isCurrentMove={white ? white.moveId === currentMove?.moveId : false}
@@ -130,7 +138,13 @@ export const NeoMovesViewer = React.memo((props: NeoMovesViewerProps) => {
 										san={black ? black.san : '...'}
 										nags={
 											black
-												? get_target_move_else_source(black, chessStudy, repertoire).nags
+												? get_target_nags_else_source_nags(
+														black,
+														chessStudy,
+														chessStudyNags,
+														repertoire,
+														repertoireNags,
+													)
 												: []
 										}
 										isCurrentMove={black ? black.moveId === currentMove?.moveId : false}

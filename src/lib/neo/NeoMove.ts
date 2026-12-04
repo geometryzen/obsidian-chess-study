@@ -1,23 +1,3 @@
-import {
-	annotate_move_qmark,
-	annotate_move_qmark_qmark,
-	annotate_move_qmark_xclam,
-	annotate_move_xclam,
-	annotate_move_xclam_qmark,
-	annotate_move_xclam_xclam,
-	contains_nag,
-	decrease_move_evaluation,
-	increase_move_evaluation,
-	NAG_qmark,
-	NAG_qmark_qmark,
-	NAG_qmark_xclam,
-	NAG_xclam,
-	NAG_xclam_qmark,
-	NAG_xclam_xclam,
-	remove_move_annotations,
-} from '../NumericAnnotationGlyphs';
-import { is_shallow_arrays_equal } from '../lang/is_shallow_arrays_equal';
-
 export class NeoMove {
 	/**
 	 * The position in FEN notation after this move was made.
@@ -43,10 +23,6 @@ export class NeoMove {
 	 * A unique identifier for the move.
 	 */
 	readonly moveId: string;
-	/**
-	 * The Numeric Annotation Glyphs.
-	 */
-	nags: number[];
 	/**
 	 * The promotion choice for this move.
 	 */
@@ -93,10 +69,6 @@ export class NeoMove {
 		 */
 		id: string,
 		/**
-		 * The Numeric Annotation Glyphs.
-		 */
-		nags: number[],
-		/**
 		 * The promotion choice for this move.
 		 */
 		promotion: 'b' | 'p' | 'n' | 'r' | 'q' | 'k' | undefined,
@@ -123,13 +95,13 @@ export class NeoMove {
 		this.evaluation = evaluation;
 		this.from = from;
 		this.moveId = id;
-		this.nags = nags;
 		this.promotion = promotion;
 		this.san = san;
 		this.to = to;
 		this.left = left;
 		this.right = right;
 	}
+	/*
 	annotateXclamXclam(): void {
 		if (contains_nag(this.nags, NAG_xclam_xclam)) {
 			return;
@@ -217,4 +189,5 @@ export class NeoMove {
 			this.right,
 		);
 	}
+	*/
 }

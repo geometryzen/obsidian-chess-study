@@ -8,6 +8,7 @@ import { NeoStudy } from '../neo/NeoStudy';
 import { jgn_from_neo } from '../transform/jgn_from_neo';
 import { neo_from_jgn } from '../transform/neo_from_jgn';
 import { NeoShapes } from '../neo/NeoShapes';
+import { NeoNags } from '../neo/NeoNags';
 
 interface UnwantedMoveProperties {
 	before: string | undefined;
@@ -35,10 +36,11 @@ export class ObsidianChessStudyLoader implements ChessStudyLoader {
 	async saveNeoStudy(
 		model: NeoStudy,
 		comments: NeoComments,
+		nags: NeoNags,
 		shapes: NeoShapes,
 		id?: string,
 	): Promise<string> {
-		const jgn = jgn_from_neo(model, comments, shapes);
+		const jgn = jgn_from_neo(model, comments, nags, shapes);
 		return this.saveJgnStudy(jgn, id);
 	}
 
@@ -54,9 +56,12 @@ export class ObsidianChessStudyLoader implements ChessStudyLoader {
 		return studyId;
 	}
 
-	async loadNeoStudy(
-		id: string,
-	): Promise<{ model: NeoStudy; comments: NeoComments; shapes: NeoShapes }> {
+	async loadNeoStudy(id: string): Promise<{
+		model: NeoStudy;
+		comments: NeoComments;
+		nags: NeoNags;
+		shapes: NeoShapes;
+	}> {
 		const jgnStudy = await this.loadJgnStudy(id);
 		return neo_from_jgn(jgnStudy);
 	}

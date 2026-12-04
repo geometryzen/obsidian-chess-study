@@ -8,6 +8,7 @@ import { NeoStudy } from '../lib/neo/NeoStudy';
 import { jgn_from_neo } from '../lib/transform/jgn_from_neo';
 import { NeoComments } from '../lib/neo/NeoComments';
 import { NeoShapes } from '../lib/neo/NeoShapes';
+import { NeoNags } from '../lib/neo/NeoNags';
 
 function simple(moves: string): string {
 	return `[Event "?"]\n[Site "?"]\n[Date "????.??.??"]\n[Round "?"]\n[White "?"]\n[Black "?"]\n[Result "*"]\n\n${moves}`;
@@ -44,6 +45,7 @@ describe('neo_to_pgn_string', () => {
 		headers['Result'] = '*';
 
 		const comments = new NeoComments();
+		const nags = new NeoNags();
 		const shapes = new NeoShapes();
 
 		const after = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
@@ -52,7 +54,6 @@ describe('neo_to_pgn_string', () => {
 		const evaluation: number | undefined = void 0;
 		const from = 'e2';
 		const id = nanoid();
-		const nags: number[] = [];
 		const promotion = 'q';
 		const san = 'e4';
 		const to = 'e4';
@@ -65,7 +66,6 @@ describe('neo_to_pgn_string', () => {
 			evaluation,
 			from,
 			id,
-			nags,
 			promotion,
 			san,
 			to,
@@ -73,7 +73,9 @@ describe('neo_to_pgn_string', () => {
 			right,
 		);
 		comments.setByMoveId(root.moveId, null);
+		nags.setByMoveId(root.moveId, []);
 		shapes.setByMoveId(root.moveId, []);
+
 		const model = new NeoStudy(
 			null,
 			[],
@@ -81,7 +83,7 @@ describe('neo_to_pgn_string', () => {
 			root,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
-		const jgn: JgnStudy = jgn_from_neo(model, comments, shapes);
+		const jgn: JgnStudy = jgn_from_neo(model, comments, nags, shapes);
 
 		const pgn = jgn_to_pgn_string(jgn);
 
@@ -100,6 +102,7 @@ describe('neo_to_pgn_string', () => {
 		headers['Result'] = '*';
 
 		const comments = new NeoComments();
+		const nags = new NeoNags();
 		const shapes = new NeoShapes();
 
 		const black_after =
@@ -124,7 +127,6 @@ describe('neo_to_pgn_string', () => {
 			black_evaluation,
 			black_from,
 			black_id,
-			black_nags,
 			black_promotion,
 			black_san,
 			black_to,
@@ -132,6 +134,7 @@ describe('neo_to_pgn_string', () => {
 			black_right,
 		);
 		comments.setByMoveId(black_node.moveId, black_comment);
+		nags.setByMoveId(black_node.moveId, black_nags);
 		shapes.setByMoveId(black_node.moveId, black_shapes);
 
 		const white_after =
@@ -156,7 +159,6 @@ describe('neo_to_pgn_string', () => {
 			white_evaluation,
 			white_from,
 			white_id,
-			white_nags,
 			white_promotion,
 			white_san,
 			white_to,
@@ -164,6 +166,7 @@ describe('neo_to_pgn_string', () => {
 			white_right,
 		);
 		comments.setByMoveId(white_node.moveId, white_comment);
+		nags.setByMoveId(white_node.moveId, white_nags);
 		shapes.setByMoveId(white_node.moveId, white_shapes);
 
 		const model = new NeoStudy(
@@ -174,7 +177,7 @@ describe('neo_to_pgn_string', () => {
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
 
-		const jgn: JgnStudy = jgn_from_neo(model, comments, shapes);
+		const jgn: JgnStudy = jgn_from_neo(model, comments, nags, shapes);
 
 		const pgn = jgn_to_pgn_string(jgn);
 
@@ -193,6 +196,7 @@ describe('neo_to_pgn_string', () => {
 		headers['Result'] = '*';
 
 		const comments = new NeoComments();
+		const nags = new NeoNags();
 		const shapes = new NeoShapes();
 
 		const d4_after =
@@ -215,7 +219,6 @@ describe('neo_to_pgn_string', () => {
 			d4_evaluation,
 			d4_from,
 			d4_id,
-			d4_nags,
 			d4_promotion,
 			d4_san,
 			d4_to,
@@ -223,6 +226,7 @@ describe('neo_to_pgn_string', () => {
 			null,
 		);
 		comments.setByMoveId(d4_id, d4_comment);
+		nags.setByMoveId(d4_id, d4_nags);
 		shapes.setByMoveId(d4_id, d4_shapes);
 
 		const e4_after = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
@@ -244,7 +248,6 @@ describe('neo_to_pgn_string', () => {
 			e4_evaluation,
 			e4_from,
 			e4_id,
-			e4_nags,
 			e4_promotion,
 			e4_san,
 			e4_to,
@@ -252,6 +255,7 @@ describe('neo_to_pgn_string', () => {
 			d4_node,
 		);
 		comments.setByMoveId(e4_id, e4_comment);
+		nags.setByMoveId(e4_id, e4_nags);
 		shapes.setByMoveId(e4_id, e4_shapes);
 
 		const model = new NeoStudy(
@@ -261,7 +265,7 @@ describe('neo_to_pgn_string', () => {
 			e4_node,
 			'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 		);
-		const jgn: JgnStudy = jgn_from_neo(model, comments, shapes);
+		const jgn: JgnStudy = jgn_from_neo(model, comments, nags, shapes);
 
 		const pgn = jgn_to_pgn_string(jgn);
 

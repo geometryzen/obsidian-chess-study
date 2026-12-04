@@ -18,7 +18,6 @@ export function node_from_move_and_links(
 		| 'evaluation'
 		| 'from'
 		| 'moveId'
-		| 'nags'
 		| 'promotion'
 		| 'san'
 		| 'to'
@@ -33,7 +32,6 @@ export function node_from_move_and_links(
 		move.evaluation,
 		move.from,
 		move.moveId,
-		move.nags,
 		move.promotion,
 		move.san,
 		move.to,

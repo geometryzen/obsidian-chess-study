@@ -1,14 +1,15 @@
 import { App, MarkdownRenderChild } from 'obsidian';
 import * as React from 'react';
 import * as ReactDOM from 'react-dom/client';
+import { NeoComments } from '../../lib/neo/NeoComments';
+import { NeoNags } from '../../lib/neo/NeoNags';
+import { NeoShapes } from '../../lib/neo/NeoShapes';
 import { NeoStudy } from '../../lib/neo/NeoStudy';
 import { ChessStudyPluginSettings } from '../../settings';
 import { ChessStudy } from '../react/chess-study/ChessStudy';
 import { ChessStudyAppConfig } from '../react/chess-study/ChessStudyHost';
-import { ChessStudyPluginHost } from './ChessStudyPluginHost';
 import { ChessStudyLoader } from '../react/chess-study/ChessStudyLoader';
-import { NeoComments } from '../../lib/neo/NeoComments';
-import { NeoShapes } from '../../lib/neo/NeoShapes';
+import { ChessStudyPluginHost } from './ChessStudyPluginHost';
 
 /**
  * This is not the Obsidian Plugin.
@@ -22,12 +23,14 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 	settings: ChessStudyPluginSettings;
 	readonly #chessStudy: NeoStudy;
 	readonly #chessStudyComments: NeoComments;
+	readonly #chessStudyNags: NeoNags;
 	readonly #chessStudyShapes: NeoShapes;
 	/**
 	 * The optional repertoire that provides meta information for the chess study.
 	 */
 	readonly #repertoire: NeoStudy | null;
 	readonly #repertoireComments: NeoComments;
+	readonly #repertoireNags: NeoNags;
 	readonly #repertoireShapes: NeoShapes;
 
 	readonly #studyLoader: ChessStudyLoader;
@@ -41,9 +44,11 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 	 * @param settings
 	 * @param chessStudy
 	 * @param chessStudyComments
+	 * @param chessStudyNags
 	 * @param chessStudyShapes
 	 * @param repertoire
 	 * @param repertoireComments
+	 * @param repertoireNags
 	 * @param repertoireShapes
 	 * @param studyLoader
 	 */
@@ -54,9 +59,11 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 		settings: ChessStudyPluginSettings,
 		chessStudy: NeoStudy,
 		chessStudyComments: NeoComments,
+		chessStudyNags: NeoNags,
 		chessStudyShapes: NeoShapes,
 		repertoire: NeoStudy | null,
 		repertoireComments: NeoComments,
+		repertoireNags: NeoNags,
 		repertoireShapes: NeoShapes,
 		studyLoader: ChessStudyLoader,
 	) {
@@ -67,10 +74,12 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 		this.settings = settings;
 		this.#chessStudy = chessStudy;
 		this.#chessStudyComments = chessStudyComments;
+		this.#chessStudyNags = chessStudyNags;
 		this.#chessStudyShapes = chessStudyShapes;
 		this.#repertoire = repertoire;
 		this.#repertoireComments = repertoireComments;
 		this.#repertoireShapes = repertoireShapes;
+		this.#repertoireNags = repertoireNags;
 		this.#studyLoader = studyLoader;
 	}
 
@@ -97,9 +106,11 @@ export class ChessStudyMarkdownRenderChild extends MarkdownRenderChild {
 				config={config}
 				chessStudy={this.#chessStudy}
 				chessStudyComments={this.#chessStudyComments}
+				chessStudyNags={this.#chessStudyNags}
 				chessStudyShapes={this.#chessStudyShapes}
 				repertoire={this.#repertoire}
 				repertoireComments={this.#repertoireComments}
+				repertoireNags={this.#repertoireNags}
 				repertoireShapes={this.#repertoireShapes}
 				studyLoader={this.#studyLoader}
 			/>,

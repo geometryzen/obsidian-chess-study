@@ -5,10 +5,12 @@ import { dfsGeneratorRL } from '../lib/neo/dfsGeneratorRL';
 import { get_variation_prev } from '../lib/neo/get_variation_prev';
 import { NeoComments } from '../lib/neo/NeoComments';
 import { NeoShapes } from '../lib/neo/NeoShapes';
+import { NeoNags } from '../lib/neo/NeoNags';
 
 describe('find_parent', () => {
 	test('variations', () => {
 		const comments = new NeoComments();
+		const nags = new NeoNags();
 		const shapes = new NeoShapes();
 		const e4_node = new NeoMove(
 			'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
@@ -17,7 +19,6 @@ describe('find_parent', () => {
 			0,
 			'e2',
 			nanoid(),
-			[],
 			'q',
 			'e4',
 			'e4',
@@ -25,6 +26,7 @@ describe('find_parent', () => {
 			null,
 		);
 		comments.setByMoveId(e4_node.moveId, null);
+		nags.setByMoveId(e4_node.moveId, []);
 		shapes.setByMoveId(e4_node.moveId, []);
 
 		const d4_node = new NeoMove(
@@ -34,7 +36,6 @@ describe('find_parent', () => {
 			0,
 			'd2',
 			nanoid(),
-			[],
 			'q',
 			'd4',
 			'd4',
@@ -42,6 +43,7 @@ describe('find_parent', () => {
 			null,
 		);
 		comments.setByMoveId(d4_node.moveId, null);
+		nags.setByMoveId(d4_node.moveId, []);
 		shapes.setByMoveId(d4_node.moveId, []);
 
 		const Nf6_node = new NeoMove(
@@ -51,7 +53,6 @@ describe('find_parent', () => {
 			0,
 			'g8',
 			nanoid(),
-			[],
 			'q',
 			'Nf6',
 			'f6',
@@ -59,6 +60,7 @@ describe('find_parent', () => {
 			null,
 		);
 		comments.setByMoveId(Nf6_node.moveId, null);
+		nags.setByMoveId(Nf6_node.moveId, []);
 		shapes.setByMoveId(Nf6_node.moveId, []);
 
 		const Nf3_node = new NeoMove(
@@ -68,7 +70,6 @@ describe('find_parent', () => {
 			0,
 			'g1',
 			nanoid(),
-			[],
 			'q',
 			'Nf3',
 			'f3',
@@ -76,6 +77,7 @@ describe('find_parent', () => {
 			null,
 		);
 		comments.setByMoveId(Nf3_node.moveId, null);
+		nags.setByMoveId(Nf3_node.moveId, []);
 		shapes.setByMoveId(Nf3_node.moveId, []);
 
 		const e5_node = new NeoMove(
@@ -85,7 +87,6 @@ describe('find_parent', () => {
 			0,
 			'e7',
 			nanoid(),
-			[],
 			'q',
 			'e5',
 			'e5',
@@ -93,6 +94,7 @@ describe('find_parent', () => {
 			null,
 		);
 		comments.setByMoveId(e5_node.moveId, null);
+		nags.setByMoveId(e5_node.moveId, []);
 		shapes.setByMoveId(e5_node.moveId, []);
 
 		const d5_node = new NeoMove(
@@ -102,7 +104,6 @@ describe('find_parent', () => {
 			0,
 			'd7',
 			nanoid(),
-			[],
 			'q',
 			'd5',
 			'd5',
@@ -110,6 +111,7 @@ describe('find_parent', () => {
 			null,
 		);
 		comments.setByMoveId(d5_node.moveId, null);
+		nags.setByMoveId(d5_node.moveId, []);
 		shapes.setByMoveId(d5_node.moveId, []);
 
 		const b6_node = new NeoMove(
@@ -119,7 +121,6 @@ describe('find_parent', () => {
 			0,
 			'b7',
 			nanoid(),
-			[],
 			'q',
 			'b6',
 			'b6',
@@ -127,6 +128,7 @@ describe('find_parent', () => {
 			null,
 		);
 		comments.setByMoveId(b6_node.moveId, null);
+		nags.setByMoveId(b6_node.moveId, []);
 		shapes.setByMoveId(b6_node.moveId, []);
 
 		const root = e4_node;

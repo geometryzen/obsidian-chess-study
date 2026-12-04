@@ -30,8 +30,17 @@ import { initial_move_from_neo_study } from '../../../lib/neo/initial_move_from_
 import { nags_annotation } from '../../../lib/neo/nags-helpers';
 import { NeoStudy } from '../../../lib/neo/NeoStudy.js';
 import {
+	annotate_move_qmark,
+	annotate_move_qmark_qmark,
+	annotate_move_qmark_xclam,
+	annotate_move_xclam,
+	annotate_move_xclam_qmark,
+	annotate_move_xclam_xclam,
+	decrease_move_evaluation,
 	decrease_position_evaluation,
+	increase_move_evaluation,
 	increase_position_evaluation,
+	remove_move_annotations,
 } from '../../../lib/NumericAnnotationGlyphs';
 import { jgn_from_neo } from '../../../lib/transform/jgn_from_neo';
 import { update_board_view_from_position } from '../../../lib/ui-state/update_board_view_from_position';
@@ -53,6 +62,7 @@ import { NeoMovesViewer } from '../NeoMovesViewer';
 import { ChessStudyAppConfig, ChessStudyHost } from './ChessStudyHost';
 import { ChessStudyLoader } from './ChessStudyLoader';
 import { NeoShapes } from '../../../lib/neo/NeoShapes';
+import { NeoNags } from '../../../lib/neo/NeoNags';
 
 export type ChessStudyConfig = ChessgroundWrapperProps;
 
@@ -71,9 +81,11 @@ interface ChessStudyProps {
 	config: ChessStudyAppConfig;
 	chessStudy: NeoStudy;
 	chessStudyComments: NeoComments;
+	chessStudyNags: NeoNags;
 	chessStudyShapes: NeoShapes;
 	repertoire: NeoStudy | null;
 	repertoireComments: NeoComments;
+	repertoireNags: NeoNags;
 	repertoireShapes: NeoShapes;
 	studyLoader: ChessStudyLoader;
 }
@@ -122,9 +134,11 @@ export const ChessStudy = ({
 	config,
 	chessStudy,
 	chessStudyComments,
+	chessStudyNags,
 	chessStudyShapes,
 	repertoire,
 	repertoireComments,
+	repertoireNags,
 	repertoireShapes,
 	studyLoader,
 }: ChessStudyProps) => {
@@ -203,12 +217,14 @@ export const ChessStudy = ({
 		 */
 		chessStudy,
 		chessStudyComments,
+		chessStudyNags,
 		chessStudyShapes,
 		/**
 		 *
 		 */
 		repertoire,
 		repertoireComments,
+		repertoireNags,
 		repertoireShapes,
 		/**
 		 * In most cases the comments are visible.
@@ -415,7 +431,6 @@ export const ChessStudy = ({
 				}
 				case 'SET_MOVE_ANNOTATION': {
 					if (has_no_moves(state)) return state;
-					state.chessStudy = clone_study(state.chessStudy);
 					if (state.currentMove) {
 						const move = get_target_move(
 							state.currentMove,
@@ -425,51 +440,100 @@ export const ChessStudy = ({
 						);
 						switch (event.classification) {
 							case 'bangbang': {
-								state.currentMove.annotateXclamXclam();
+								const moveId = state.currentMove.moveId;
+								const old_nags = state.chessStudyNags.getByMoveId(moveId);
+								const new_nags = annotate_move_xclam_xclam(old_nags);
+								state.chessStudyNags = state.chessStudyNags.setByMoveId(
+									moveId,
+									new_nags,
+									true,
+								);
 								if (move) {
-									move.nags = state.currentMove.nags;
+									state.repertoireNags.setByMoveId(move.moveId, new_nags, false);
 								}
 								break;
 							}
 							case 'bang': {
-								state.currentMove = state.currentMove.annotateXclam();
+								const moveId = state.currentMove.moveId;
+								const old_nags = state.chessStudyNags.getByMoveId(moveId);
+								const new_nags = annotate_move_xclam(old_nags);
+								state.chessStudyNags = state.chessStudyNags.setByMoveId(
+									moveId,
+									new_nags,
+									true,
+								);
 								if (move) {
-									move.nags = state.currentMove.nags;
+									state.repertoireNags.setByMoveId(move.moveId, new_nags, false);
 								}
 								break;
 							}
 							case 'bangqmark': {
-								state.currentMove = state.currentMove.annotateXclamQmark();
+								const moveId = state.currentMove.moveId;
+								const old_nags = state.chessStudyNags.getByMoveId(moveId);
+								const new_nags = annotate_move_xclam_qmark(old_nags);
+								state.chessStudyNags = state.chessStudyNags.setByMoveId(
+									moveId,
+									new_nags,
+									true,
+								);
 								if (move) {
-									move.nags = state.currentMove.nags;
+									state.repertoireNags.setByMoveId(move.moveId, new_nags, false);
 								}
 								break;
 							}
 							case 'qmarkbang': {
-								state.currentMove = state.currentMove.annotateQmarkXclam();
+								const moveId = state.currentMove.moveId;
+								const old_nags = state.chessStudyNags.getByMoveId(moveId);
+								const new_nags = annotate_move_qmark_xclam(old_nags);
+								state.chessStudyNags = state.chessStudyNags.setByMoveId(
+									moveId,
+									new_nags,
+									true,
+								);
 								if (move) {
-									move.nags = state.currentMove.nags;
+									state.repertoireNags.setByMoveId(move.moveId, new_nags, false);
 								}
 								break;
 							}
 							case 'qmark': {
-								state.currentMove = state.currentMove.annotateQmark();
+								const moveId = state.currentMove.moveId;
+								const old_nags = state.chessStudyNags.getByMoveId(moveId);
+								const new_nags = annotate_move_qmark(old_nags);
+								state.chessStudyNags = state.chessStudyNags.setByMoveId(
+									moveId,
+									new_nags,
+									true,
+								);
 								if (move) {
-									move.nags = state.currentMove.nags;
+									state.repertoireNags.setByMoveId(move.moveId, new_nags, false);
 								}
 								break;
 							}
 							case 'qmarkqmark': {
-								state.currentMove = state.currentMove.annotateQmarkQmark();
+								const moveId = state.currentMove.moveId;
+								const old_nags = state.chessStudyNags.getByMoveId(moveId);
+								const new_nags = annotate_move_qmark_qmark(old_nags);
+								state.chessStudyNags = state.chessStudyNags.setByMoveId(
+									moveId,
+									new_nags,
+									true,
+								);
 								if (move) {
-									move.nags = state.currentMove.nags;
+									state.repertoireNags.setByMoveId(move.moveId, new_nags, false);
 								}
 								break;
 							}
 							default: {
-								state.currentMove = state.currentMove.removeMoveAnnotation();
+								const moveId = state.currentMove.moveId;
+								const old_nags = state.chessStudyNags.getByMoveId(moveId);
+								const new_nags = remove_move_annotations(old_nags);
+								state.chessStudyNags = state.chessStudyNags.setByMoveId(
+									moveId,
+									new_nags,
+									true,
+								);
 								if (move) {
-									move.nags = state.currentMove.nags;
+									state.repertoireNags.setByMoveId(move.moveId, new_nags, false);
 								}
 								break;
 							}
@@ -489,7 +553,6 @@ export const ChessStudy = ({
 					return state;
 				}
 				case 'EVALUATE_MOVE': {
-					state.chessStudy = clone_study(state.chessStudy);
 					if (state.currentMove) {
 						const move = get_target_move_else_source(
 							state.currentMove,
@@ -498,16 +561,30 @@ export const ChessStudy = ({
 						);
 						switch (event.direction) {
 							case 1: {
-								state.currentMove.increaseMoveAnnotation();
+								const moveId = state.currentMove.moveId;
+								const old_nags = state.chessStudyNags.getByMoveId(moveId);
+								const new_nags = increase_move_evaluation(old_nags);
+								state.chessStudyNags = state.chessStudyNags.setByMoveId(
+									moveId,
+									new_nags,
+									true,
+								);
 								if (move) {
-									move.nags = state.currentMove.nags;
+									state.repertoireNags.setByMoveId(move.moveId, new_nags, false);
 								}
 								break;
 							}
 							case -1: {
-								state.currentMove.decreaseMoveAnnotation();
+								const moveId = state.currentMove.moveId;
+								const old_nags = state.chessStudyNags.getByMoveId(moveId);
+								const new_nags = decrease_move_evaluation(old_nags);
+								state.chessStudyNags = state.chessStudyNags.setByMoveId(
+									moveId,
+									new_nags,
+									true,
+								);
 								if (move) {
-									move.nags = state.currentMove.nags;
+									state.repertoireNags.setByMoveId(move.moveId, new_nags, false);
 								}
 								break;
 							}
@@ -516,7 +593,6 @@ export const ChessStudy = ({
 					return state;
 				}
 				case 'EVALUATE_POSITION': {
-					state.chessStudy = clone_study(state.chessStudy);
 					if (state.currentMove) {
 						const move = get_target_move_else_source(
 							state.currentMove,
@@ -525,15 +601,31 @@ export const ChessStudy = ({
 						);
 						switch (event.direction) {
 							case 1: {
-								state.currentMove.nags = move.nags = increase_position_evaluation(
-									move.nags,
+								const moveId = state.currentMove.moveId;
+								const old_nags = state.chessStudyNags.getByMoveId(moveId);
+								const new_nags = increase_position_evaluation(old_nags);
+								state.chessStudyNags = state.chessStudyNags.setByMoveId(
+									moveId,
+									new_nags,
+									true,
 								);
+								if (move) {
+									state.repertoireNags.setByMoveId(move.moveId, new_nags, false);
+								}
 								break;
 							}
 							case -1: {
-								state.currentMove.nags = move.nags = decrease_position_evaluation(
-									move.nags,
+								const moveId = state.currentMove.moveId;
+								const old_nags = state.chessStudyNags.getByMoveId(moveId);
+								const new_nags = decrease_position_evaluation(old_nags);
+								state.chessStudyNags = state.chessStudyNags.setByMoveId(
+									moveId,
+									new_nags,
+									true,
 								);
+								if (move) {
+									state.repertoireNags.setByMoveId(move.moveId, new_nags, false);
+								}
 								break;
 							}
 						}
@@ -541,7 +633,6 @@ export const ChessStudy = ({
 					return state;
 				}
 				case 'PROMOTE_LINE': {
-					state.chessStudy = clone_study(state.chessStudy);
 					if (state.currentMove) {
 						const other = get_variation_prev(
 							state.chessStudy.root,
@@ -563,6 +654,14 @@ export const ChessStudy = ({
 								state.currentMove.right = other;
 								state.chessStudy.root = state.currentMove;
 							}
+							const chessStudy = clone_study(state.chessStudy);
+							state.currentMove = get_target_move(
+								state.currentMove,
+								state.chessStudy,
+								chessStudy,
+								null,
+							);
+							state.chessStudy = chessStudy;
 						} else {
 							// You can't promote a line if it does not have a superior variation.
 						}
@@ -570,7 +669,6 @@ export const ChessStudy = ({
 					return state;
 				}
 				case 'DEMOTE_LINE': {
-					state.chessStudy = clone_study(state.chessStudy);
 					if (state.currentMove) {
 						const other = get_variation_next(state.currentMove);
 						if (other) {
@@ -589,6 +687,14 @@ export const ChessStudy = ({
 								other.right = state.currentMove;
 								state.chessStudy.root = other;
 							}
+							const chessStudy = clone_study(state.chessStudy);
+							state.currentMove = get_target_move(
+								state.currentMove,
+								state.chessStudy,
+								chessStudy,
+								null,
+							);
+							state.chessStudy = chessStudy;
 						} else {
 							// You can't demote a line if it does not have an inferior variation.
 						}
@@ -612,6 +718,7 @@ export const ChessStudy = ({
 			await studyLoader.saveNeoStudy(
 				gameState.chessStudy,
 				gameState.chessStudyComments,
+				gameState.chessStudyNags,
 				gameState.chessStudyShapes,
 				chessStudyId,
 			);
@@ -619,6 +726,7 @@ export const ChessStudy = ({
 				await studyLoader.saveNeoStudy(
 					gameState.repertoire,
 					gameState.repertoireComments,
+					gameState.repertoireNags,
 					gameState.repertoireShapes,
 					repertoireId,
 				);
@@ -634,9 +742,11 @@ export const ChessStudy = ({
 		studyLoader,
 		gameState.chessStudy,
 		gameState.chessStudyComments,
+		gameState.chessStudyNags,
 		gameState.chessStudyShapes,
 		gameState.repertoire,
 		gameState.repertoireComments,
+		gameState.repertoireNags,
 		gameState.repertoireShapes,
 	]);
 
@@ -645,7 +755,9 @@ export const ChessStudy = ({
 
 		if (!move) return [];
 
-		const key = nags_annotation(move.nags);
+		const key = nags_annotation(
+			gameState.chessStudyNags.getByMoveId(move.moveId),
+		);
 		if (!key) return [];
 		const mark = moveAnnotationMap[key];
 		/*
@@ -663,7 +775,7 @@ export const ChessStudy = ({
 				customSvg: badgeSvg(mark.glyph, mark.color),
 			},
 		];
-	}, [/*drawnMoveIds, */ gameState.currentMove]);
+	}, [/*drawnMoveIds, */ gameState.currentMove, gameState.chessStudyNags]);
 
 	const moveLabel = useMemo(
 		() => {
@@ -716,7 +828,9 @@ export const ChessStudy = ({
 					<div className="cs-pgn-container">
 						<NeoMovesViewer
 							chessStudy={gameState.chessStudy}
+							chessStudyNags={gameState.chessStudyNags}
 							repertoire={gameState.repertoire}
+							repertoireNags={gameState.repertoireNags}
 							currentMove={gameState.currentMove}
 							initialPlayer={initialPlayer}
 							rootMoveNumber={rootMoveNumber}
@@ -754,6 +868,7 @@ export const ChessStudy = ({
 									const jgn = jgn_from_neo(
 										gameState.chessStudy,
 										gameState.chessStudyComments,
+										gameState.chessStudyNags,
 										gameState.chessStudyShapes,
 									);
 									const pgn_string = jgn_to_pgn_string(jgn);
@@ -825,7 +940,11 @@ export const ChessStudy = ({
 					moveLabel={moveLabel}
 					defaultOpen={viewComments}
 					classification={
-						gameState.currentMove ? nags_annotation(gameState.currentMove.nags) : null
+						gameState.currentMove
+							? nags_annotation(
+									gameState.chessStudyNags.getByMoveId(gameState.currentMove.moveId),
+								)
+							: null
 					}
 					onClassify={(classification: MoveAnnotation | null) => {
 						dispatch({ type: 'SET_MOVE_ANNOTATION', classification });

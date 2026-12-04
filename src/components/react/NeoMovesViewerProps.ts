@@ -1,4 +1,5 @@
 import { NeoMove } from '../../lib/neo/NeoMove';
+import { NeoNags } from '../../lib/neo/NeoNags';
 import { NeoStudy } from '../../lib/neo/NeoStudy';
 import { ControlProps } from './ControlsProps';
 
@@ -7,7 +8,9 @@ import { ControlProps } from './ControlsProps';
  */
 export interface NeoMovesViewerProps extends ControlProps {
 	chessStudy: NeoStudy;
+	chessStudyNags: NeoNags;
 	repertoire: NeoStudy | null;
+	repertoireNags: NeoNags;
 	/**
 	 *
 	 */

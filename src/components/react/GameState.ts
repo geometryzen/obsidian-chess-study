@@ -1,5 +1,6 @@
 import { NeoComments } from '../../lib/neo/NeoComments';
 import { NeoMove } from '../../lib/neo/NeoMove';
+import { NeoNags } from '../../lib/neo/NeoNags';
 import { NeoShapes } from '../../lib/neo/NeoShapes';
 import { NeoStudy } from '../../lib/neo/NeoStudy';
 
@@ -14,12 +15,14 @@ export interface GameState {
 	 */
 	chessStudy: NeoStudy;
 	chessStudyComments: NeoComments;
+	chessStudyNags: NeoNags;
 	chessStudyShapes: NeoShapes;
 	/**
 	 *
 	 */
 	repertoire: NeoStudy | null;
 	repertoireComments: NeoComments;
+	repertoireNags: NeoNags;
 	repertoireShapes: NeoShapes;
 	/**
 	 * Determines whether the comments are visible or not.

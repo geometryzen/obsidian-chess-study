@@ -41,11 +41,12 @@ import {
 import { JgnStudy } from './lib/jgn/JgnStudy';
 import { ensure_target_moves } from './lib/neo/ensure_target_moves';
 import { NeoComments } from './lib/neo/NeoComments';
+import { NeoNags } from './lib/neo/NeoNags';
+import { NeoShapes } from './lib/neo/NeoShapes';
 import { ObsidianChessStudyLoader } from './lib/obsidian/ObsidianChessStudyLoader';
 import { compile_pgn_or_fen } from './lib/parsing/compile_pgn_or_fen';
 import './main.css';
 import { BoardOrientation, ChessStudyPluginSettings } from './settings';
-import { NeoShapes } from './lib/neo/NeoShapes';
 
 const CHESSSTUDY_ID_YAML_NAME = 'chessStudyId';
 const REPERTOIRE_ID_YAML_NAME = 'repertoireId';
@@ -130,6 +131,7 @@ export default class ChessStudyPlugin extends Plugin {
 					const {
 						model: chessStudy,
 						comments: chessStudyComments,
+						nags: chessStudyNags,
 						shapes: chessStudyShapes,
 					} = await this.#studyLoader.loadNeoStudy(chessStudyId);
 
@@ -139,6 +141,7 @@ export default class ChessStudyPlugin extends Plugin {
 							const {
 								model: repertoire,
 								comments: repertoireComments,
+								nags: repertoireNags,
 								shapes: repertoireShapes,
 							} = await this.#studyLoader.loadNeoStudy(repertoireId);
 
@@ -152,9 +155,11 @@ export default class ChessStudyPlugin extends Plugin {
 									this.settings,
 									chessStudy,
 									chessStudyComments,
+									chessStudyNags,
 									chessStudyShapes,
 									repertoire,
 									repertoireComments,
+									repertoireNags,
 									repertoireShapes,
 									this.#studyLoader,
 								),
@@ -174,9 +179,11 @@ export default class ChessStudyPlugin extends Plugin {
 								this.settings,
 								chessStudy,
 								chessStudyComments,
+								chessStudyNags,
 								chessStudyShapes,
 								null,
 								new NeoComments(),
+								new NeoNags(),
 								new NeoShapes(),
 								this.#studyLoader,
 							),

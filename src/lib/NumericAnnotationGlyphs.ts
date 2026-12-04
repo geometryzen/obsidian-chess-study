@@ -135,7 +135,7 @@ export function remove_nag(nags: number[], target: number): number[] {
 	}
 }
 
-export function remove_move_annotations(nags: number[]) {
+export function remove_move_annotations(nags: number[]): number[] {
 	return remove_nags(nags, [
 		NAG_xclam,
 		NAG_qmark,

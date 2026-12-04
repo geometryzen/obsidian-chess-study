@@ -12,7 +12,6 @@ describe('path_from_move', () => {
 			0,
 			'e2', // from
 			nanoid(),
-			[],
 			'q',
 			'e4', // san
 			'e4', // to
@@ -27,7 +26,6 @@ describe('path_from_move', () => {
 			0,
 			'c7', // from
 			nanoid(),
-			[],
 			'q',
 			'c6', // san
 			'e4', // to
@@ -42,7 +40,6 @@ describe('path_from_move', () => {
 			0,
 			'd2', // from
 			nanoid(),
-			[],
 			'q',
 			'd4', // san
 			'd4', // to
