@@ -8,6 +8,9 @@ import { ChessStudyPluginSettings } from './settings';
 import { NeoStudy } from './lib/neo/NeoStudy';
 import { JgnStudy } from './lib/jgn/JgnStudy';
 import { ChessStudyLoader } from './components/react/chess-study/ChessStudyLoader';
+import { NeoComments } from './lib/neo/NeoComments';
+import { NeoNags } from './lib/neo/NeoNags';
+import { NeoShapes } from './lib/neo/NeoShapes';
 
 class AppChessStudyHost implements ChessStudyHost {
 	notice(message: string | DocumentFragment, duration?: number): void {
@@ -60,10 +63,23 @@ class AppChessStudyLoader implements ChessStudyLoader {
 	createStudiesFolderIfNotExists(): Promise<void> {
 		throw new Error('Method not implemented.');
 	}
-	loadNeoStudy(id: string): Promise<NeoStudy> {
+	loadNeoStudy(
+		id: string,
+	): Promise<{
+		model: NeoStudy;
+		comments: NeoComments;
+		nags: NeoNags;
+		shapes: NeoShapes;
+	}> {
 		throw new Error('Method not implemented.');
 	}
-	async saveNeoStudy(model: NeoStudy, id?: string): Promise<string> {
+	async saveNeoStudy(
+		model: NeoStudy,
+		comments: NeoComments,
+		nags: NeoNags,
+		shapes: NeoShapes,
+		id?: string,
+	): Promise<string> {
 		if (id) {
 			return Promise.resolve(id);
 		} else {
@@ -116,6 +132,14 @@ function App() {
 		null,
 		'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
 	);
+	const chessStudyComments = new NeoComments();
+	const chessStudyNags = new NeoNags();
+	const chessStudyShapes = new NeoShapes();
+
+	const repertoireComments = new NeoComments();
+	const repertoireNags = new NeoNags();
+	const repertoireShapes = new NeoShapes();
+
 	// const repertoire: NeoStudy=new NeoStudy(null,[],{},null,'')
 	const studyLoader: ChessStudyLoader = new AppChessStudyLoader();
 
@@ -128,7 +152,13 @@ function App() {
 				initialPos={initialPosition}
 				config={config}
 				chessStudy={chessStudy}
+				chessStudyComments={chessStudyComments}
+				chessStudyNags={chessStudyNags}
+				chessStudyShapes={chessStudyShapes}
 				repertoire={null}
+				repertoireComments={repertoireComments}
+				repertoireNags={repertoireNags}
+				repertoireShapes={repertoireShapes}
 				studyLoader={studyLoader}
 			/>
 		</>
