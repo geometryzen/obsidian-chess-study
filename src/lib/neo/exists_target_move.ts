@@ -3,7 +3,7 @@ import { NeoMove } from './NeoMove';
 import { NeoStudy } from './NeoStudy';
 
 /**
- * Determones whether the source move exists in the target study.
+ * Determines whether the source move (identified by the san and path) exists in the target study.
  */
 export function exists_target_move(
 	sourceMove: NeoMove | null,

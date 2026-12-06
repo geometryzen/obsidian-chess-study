@@ -133,15 +133,17 @@ export class GameChessStudyEventHandler implements ChessStudyEventHandler {
 				// console.lg('serialize and deserialize');
 				// This is an aggressive hack to try to demonstrate that useMemo is a problem
 				// if we mutate the tree such that a change is not detected.
-				const root = deserializePreOrder(serializePreOrder(state.chessStudy.root));
-				const study = state.chessStudy;
-				state.chessStudy = new NeoStudy(
-					study.comment,
-					study.shapes,
-					study.headers,
-					root,
-					study.rootFEN,
+				const newStudy = new NeoStudy(
+					state.chessStudy.comment,
+					state.chessStudy.shapes,
+					state.chessStudy.headers,
+					deserializePreOrder(serializePreOrder(state.chessStudy.root)),
+					state.chessStudy.rootFEN,
 				);
+				if (state.currentMove) {
+					state.currentMove = get_move_by_id(newStudy, state.currentMove.moveId);
+				}
+				state.chessStudy = newStudy;
 				ensure_target_moves(state.chessStudy, state.repertoire);
 			}
 		}

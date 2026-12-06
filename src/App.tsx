@@ -63,9 +63,7 @@ class AppChessStudyLoader implements ChessStudyLoader {
 	createStudiesFolderIfNotExists(): Promise<void> {
 		throw new Error('Method not implemented.');
 	}
-	loadNeoStudy(
-		id: string,
-	): Promise<{
+	loadNeoStudy(id: string): Promise<{
 		model: NeoStudy;
 		comments: NeoComments;
 		nags: NeoNags;

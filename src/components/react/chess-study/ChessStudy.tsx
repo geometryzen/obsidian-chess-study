@@ -655,15 +655,10 @@ export const ChessStudy = ({
 								state.chessStudy.root = state.currentMove;
 							}
 							const chessStudy = clone_study(state.chessStudy);
-							state.currentMove = get_target_move(
-								state.currentMove,
-								state.chessStudy,
-								chessStudy,
-								null,
-							);
+							state.currentMove = get_move_by_id(chessStudy, state.currentMove.moveId);
 							state.chessStudy = chessStudy;
 						} else {
-							// You can't promote a line if it does not have a superior variation.
+							// console.lg("You can't promote a line if it does not have a superior variation.");
 						}
 					}
 					return state;
@@ -688,15 +683,15 @@ export const ChessStudy = ({
 								state.chessStudy.root = other;
 							}
 							const chessStudy = clone_study(state.chessStudy);
-							state.currentMove = get_target_move(
-								state.currentMove,
-								state.chessStudy,
-								chessStudy,
-								null,
-							);
+							if (state.currentMove) {
+								state.currentMove = get_move_by_id(
+									chessStudy,
+									state.currentMove.moveId,
+								);
+							}
 							state.chessStudy = chessStudy;
 						} else {
-							// You can't demote a line if it does not have an inferior variation.
+							// console.lg("You can't demote a line if it does not have an inferior variation.");
 						}
 					}
 					return state;
