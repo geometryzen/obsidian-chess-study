@@ -803,11 +803,10 @@ coords.squares:nth-of-type(2n) :nth-child(2n) {
 	background-color: var(--text-accent);
 }
 .chess-study .cs-notes-body {
-	min-height: 76px;
-	max-height: 40vh;
+	height: 220px;
 	padding: 8px 10px;
+	overflow: scroll;
 	border-top: 1px solid var(--cs-border);
-	overflow-y: auto;
 }
 .chess-study .ProseMirror {
 	outline: none;
@@ -816,7 +815,7 @@ coords.squares:nth-of-type(2n) :nth-child(2n) {
 	color: var(--text-normal);
 }
 .chess-study .ProseMirror p {
-	margin: 0 0 0.4em;
+	margin: 0;
 }
 .chess-study .ProseMirror > p.is-empty:only-child:before {
 	content: attr(data-placeholder);

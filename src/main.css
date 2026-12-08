@@ -548,12 +548,20 @@
 }
 
 .chess-study .cs-notes-body {
+	height: 220px;
+	padding: 8px 10px;
+	overflow: scroll;
+	/*
 	min-height: 76px;
 	max-height: 40vh;
-	padding: 8px 10px;
-	border-top: 1px solid var(--cs-border);
 	overflow-y: auto;
+*/
+	border-top: 1px solid var(--cs-border);
 }
+
+/* ------------------------------------------------------------------ *
+ * @tiptap "ProseMirror" editor.
+ * ------------------------------------------------------------------ */
 
 .chess-study .ProseMirror {
 	outline: none;
@@ -563,7 +571,7 @@
 }
 
 .chess-study .ProseMirror p {
-	margin: 0 0 0.4em;
+	margin: 0 0 0em;
 }
 
 /*
