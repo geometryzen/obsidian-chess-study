@@ -139,13 +139,13 @@ export default class ChessStudyPlugin extends Plugin {
 					if (typeof repertoireId === 'string' && repertoireId.trim().length > 0) {
 						try {
 							const {
-								model: repertoire,
+								model: repertoireLoaded,
 								comments: repertoireComments,
 								nags: repertoireNags,
 								shapes: repertoireShapes,
 							} = await this.#studyLoader.loadNeoStudy(repertoireId);
 
-							ensure_target_moves(chessStudy, repertoire);
+							const repertoire = ensure_target_moves(chessStudy, repertoireLoaded);
 
 							ctx.addChild(
 								new ChessStudyMarkdownRenderChild(

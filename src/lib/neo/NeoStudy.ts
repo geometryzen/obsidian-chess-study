@@ -14,15 +14,15 @@ export class NeoStudy {
 	/**
 	 * The top-level comment.
 	 */
-	comment: JSONContent | null;
+	readonly comment: JSONContent | null;
 	/**
 	 * The top-level shapes.
 	 */
-	shapes: DrawShape[];
+	readonly shapes: DrawShape[];
 	/**
 	 * The moves that follow from the root FEN.
 	 */
-	root: NeoMove | null;
+	readonly root: NeoMove | null;
 	/**
 	 * The starting position.
 	 */
@@ -40,5 +40,35 @@ export class NeoStudy {
 		this.headers = headers;
 		this.root = root;
 		this.rootFEN = rootFEN;
+	}
+
+	setRoot(root: NeoMove | null): NeoStudy {
+		return new NeoStudy(
+			this.comment,
+			this.shapes,
+			this.headers,
+			root,
+			this.rootFEN,
+		);
+	}
+
+	setComment(comment: JSONContent | null): NeoStudy {
+		return new NeoStudy(
+			comment,
+			this.shapes,
+			this.headers,
+			this.root,
+			this.rootFEN,
+		);
+	}
+
+	setShapes(shapes: DrawShape[]): NeoStudy {
+		return new NeoStudy(
+			this.comment,
+			shapes,
+			this.headers,
+			this.root,
+			this.rootFEN,
+		);
 	}
 }

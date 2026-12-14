@@ -28,6 +28,9 @@ import { get_variation_prev } from '../../../lib/neo/get_variation_prev.js';
 import { has_move_by_id } from '../../../lib/neo/has_move_by_id.js';
 import { initial_move_from_neo_study } from '../../../lib/neo/initial_move_from_neo_study.js';
 import { nags_annotation } from '../../../lib/neo/nags-helpers';
+import { NeoComments } from '../../../lib/neo/NeoComments';
+import { NeoNags } from '../../../lib/neo/NeoNags';
+import { NeoShapes } from '../../../lib/neo/NeoShapes';
 import { NeoStudy } from '../../../lib/neo/NeoStudy.js';
 import {
 	annotate_move_qmark,
@@ -42,6 +45,7 @@ import {
 	increase_position_evaluation,
 	remove_move_annotations,
 } from '../../../lib/NumericAnnotationGlyphs';
+import { initialOrientation } from '../../../lib/orientation';
 import { jgn_from_neo } from '../../../lib/transform/jgn_from_neo';
 import { update_board_view_from_position } from '../../../lib/ui-state/update_board_view_from_position';
 import { ChessStudyPluginSettings } from '../../../settings';
@@ -54,15 +58,11 @@ import { comment_from_game_state } from '../comment_from_game_state';
 import { CommentSection } from '../CommentSection';
 import { createChessStudyEventHandler } from '../createChessStudyEventHandler';
 import { EvalBar } from '../evaluation-bar';
-import { NeoComments } from '../../../lib/neo/NeoComments';
-import { initialOrientation } from '../../../lib/orientation';
 import { GameState } from '../GameState';
 import { has_no_moves } from '../has_no_moves';
 import { NeoMovesViewer } from '../NeoMovesViewer';
 import { ChessStudyAppConfig, ChessStudyHost } from './ChessStudyHost';
 import { ChessStudyLoader } from './ChessStudyLoader';
-import { NeoShapes } from '../../../lib/neo/NeoShapes';
-import { NeoNags } from '../../../lib/neo/NeoNags';
 
 export type ChessStudyConfig = ChessgroundWrapperProps;
 
@@ -295,7 +295,7 @@ export const ChessStudy = ({
 								setChessLogic(pos);
 							} else {
 								// We must be deleting the root node
-								state.chessStudy.root = null;
+								state.chessStudy = state.chessStudy.setRoot(null);
 								state.currentMove = null;
 								const pos = new ChessPosition(state.chessStudy.rootFEN);
 								update_board_view_from_position(chessView, pos);
@@ -346,7 +346,7 @@ export const ChessStudy = ({
 							);
 						}
 					} else {
-						state.chessStudy.shapes = event.shapes;
+						state.chessStudy = state.chessStudy.setShapes(event.shapes);
 					}
 					return state;
 				}
@@ -417,14 +417,14 @@ export const ChessStudy = ({
 							const strval = generateText(event.comment, [StarterKit]);
 							if (strval.trim().length > 0) {
 								// The comment is genuine is visible to the user.
-								state.chessStudy.comment = event.comment;
+								state.chessStudy = state.chessStudy.setComment(event.comment);
 							} else {
 								// The comment is a blank string.
-								state.chessStudy.comment = null;
+								state.chessStudy = state.chessStudy.setComment(null);
 							}
 						} else {
 							// the comment is null or perhaps undefined
-							state.chessStudy.comment = null;
+							state.chessStudy = state.chessStudy.setComment(null);
 						}
 					}
 					return state;
@@ -544,6 +544,7 @@ export const ChessStudy = ({
 					return state;
 				}
 				case 'PLAY_MOVE': {
+					// If we play a move from the root, how does the comment UI know that we have made a move?
 					handler.playMove(
 						state,
 						event.move,
@@ -652,7 +653,7 @@ export const ChessStudy = ({
 								// The other was the root, now the root will be the move.
 								other.right = state.currentMove.right;
 								state.currentMove.right = other;
-								state.chessStudy.root = state.currentMove;
+								state.chessStudy = state.chessStudy.setRoot(state.currentMove);
 							}
 							const chessStudy = clone_study(state.chessStudy);
 							state.currentMove = get_move_by_id(chessStudy, state.currentMove.moveId);
@@ -680,7 +681,7 @@ export const ChessStudy = ({
 								// The move was the root, now the root will be the other.
 								state.currentMove.right = other.right;
 								other.right = state.currentMove;
-								state.chessStudy.root = other;
+								state.chessStudy = state.chessStudy.setRoot(other);
 							}
 							const chessStudy = clone_study(state.chessStudy);
 							if (state.currentMove) {
@@ -793,8 +794,23 @@ export const ChessStudy = ({
 	);
 
 	const currentComment = useMemo(() => {
-		return comment_from_game_state(gameState);
-	}, [gameState]);
+		console.log(
+			'The gameState has changed so we are updating the currentComment.',
+		);
+		return comment_from_game_state(
+			gameState.currentMove,
+			gameState.chessStudy,
+			gameState.chessStudyComments,
+			gameState.repertoire,
+			gameState.repertoireComments,
+		);
+	}, [
+		gameState.currentMove,
+		gameState.chessStudy,
+		gameState.chessStudyComments,
+		gameState.repertoire,
+		gameState.repertoireComments,
+	]);
 
 	return (
 		<div className="chess-study">

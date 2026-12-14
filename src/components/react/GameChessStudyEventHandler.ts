@@ -120,7 +120,7 @@ export class GameChessStudyEventHandler implements ChessStudyEventHandler {
 				if (state.chessStudy.root === null) {
 					// console.lg('The root is null');
 					const move = move_from_user_move(m, null, null);
-					state.chessStudy.root = move;
+					state.chessStudy = state.chessStudy.setRoot(move);
 					state.currentMove = move;
 				} else {
 					// console.lg('The root is defined');
@@ -144,7 +144,7 @@ export class GameChessStudyEventHandler implements ChessStudyEventHandler {
 					state.currentMove = get_move_by_id(newStudy, state.currentMove.moveId);
 				}
 				state.chessStudy = newStudy;
-				ensure_target_moves(state.chessStudy, state.repertoire);
+				state.repertoire = ensure_target_moves(state.chessStudy, state.repertoire);
 			}
 		}
 	}

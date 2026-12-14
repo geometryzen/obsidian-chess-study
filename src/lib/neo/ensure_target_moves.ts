@@ -15,7 +15,7 @@ import { NeoStudy } from './NeoStudy';
 export function ensure_target_moves(
 	sourceStudy: NeoStudy,
 	targetStudy: NeoStudy | null,
-): void {
+): NeoStudy | null {
 	if (targetStudy) {
 		const source_moves = bfsGeneratorLR(sourceStudy.root);
 		for (const source_move of source_moves) {
@@ -70,7 +70,7 @@ export function ensure_target_moves(
 					if (targetStudy.root) {
 						// Let's be careful not to blow away anything
 					} else {
-						targetStudy.root = target_move;
+						targetStudy = targetStudy?.setRoot(target_move);
 					}
 				}
 			}
@@ -78,4 +78,5 @@ export function ensure_target_moves(
 	} else {
 		// If there is no target study then there is nothing to do
 	}
+	return targetStudy;
 }
