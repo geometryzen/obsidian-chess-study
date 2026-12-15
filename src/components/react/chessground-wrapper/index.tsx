@@ -58,6 +58,7 @@ export const ChessgroundWrapper = React.memo(
 					// coordinates: true,
 					// coordinatesOnSquares: false,
 					// disableContextMenu: true,
+					// lastMove:[],
 					movable: {
 						free: false,
 						color: turn_color_white_or_black(chess),

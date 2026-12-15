@@ -405,7 +405,7 @@ coords.squares:nth-of-type(2n) :nth-child(2n) {
 	--cs-gap: 10px;
 	--cs-border: var(--background-modifier-border);
 	height: 100%;
-	max-width: 80%;
+	max-width: 750px;
 	padding: var(--cs-gap);
 	background-color: var(--background-secondary);
 	border: 1px solid var(--cs-border);

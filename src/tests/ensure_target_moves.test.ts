@@ -93,7 +93,7 @@ describe('ensure_target_move', () => {
 		const sourceNags = new NeoNags();
 		const sourceShapes = new NeoShapes();
 
-		const targetStudy = new NeoStudy(
+		const targetStudyBefore = new NeoStudy(
 			null,
 			[],
 			headers,
@@ -104,7 +104,10 @@ describe('ensure_target_move', () => {
 		const targetNags = new NeoNags();
 		const targetShapes = new NeoShapes();
 
-		ensure_target_moves(sourceStudy, targetStudy);
+		const targetStudy = ensure_target_moves(
+			sourceStudy,
+			targetStudyBefore,
+		) as NeoStudy;
 
 		const sourceJgn: JgnStudy = jgn_from_neo(
 			sourceStudy,
@@ -156,7 +159,7 @@ describe('ensure_target_move', () => {
 		const sourceNags = new NeoNags();
 		const sourceShapes = new NeoShapes();
 
-		const targetStudy = new NeoStudy(
+		const targetStudyBefore = new NeoStudy(
 			null,
 			[],
 			headers,
@@ -167,7 +170,10 @@ describe('ensure_target_move', () => {
 		const targetNags = new NeoNags();
 		const targetShapes = new NeoShapes();
 
-		ensure_target_moves(sourceStudy, targetStudy);
+		const targetStudy = ensure_target_moves(
+			sourceStudy,
+			targetStudyBefore,
+		) as NeoStudy;
 
 		const sourceJgn: JgnStudy = jgn_from_neo(
 			sourceStudy,

@@ -171,7 +171,11 @@ export const ChessStudy = ({
 	);
 
 	const chessgroundConfig = useMemo(
-		() => ({ orientation, coordinates: showCoordinates }),
+		// TODO: Setting the lastMove to the empty array can make the highlightomh not work!
+		() => ({
+			orientation,
+			coordinates: showCoordinates /*, lastMove: [] as Key[]*/,
+		}),
 		[orientation, showCoordinates],
 	);
 
